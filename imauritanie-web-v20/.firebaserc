@@ -1,0 +1,18 @@
+
+
+{
+  "projects": {
+    "default": "srim0app"
+  },
+  "targets": {
+    "srim0app": {
+      "hosting": {
+        
+        
+        "webadmin": [
+          "srim0dash"
+        ]
+      }
+    }
+  }
+}

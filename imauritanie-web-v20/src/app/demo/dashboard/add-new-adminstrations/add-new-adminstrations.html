@@ -1,0 +1,325 @@
+<!-- Template unchanged except for encoding fixes -->
+<app-alert type="{{type}}" dismiss="true" class="alert" id="alert" hidden>{{alertText}}</app-alert>
+<div *ngIf="adminGotTheRole" class="row">
+    <div class="col-sm-12">
+        <app-card [options]="false" cardTitle="Informations de l'administration">
+            <form autocomplete="off" [formGroup]="AddForm">
+                <div class="row">
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">Nom fr</label>
+                            <input type="text" class="form-control" formControlName="nomfr" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label style="font: bold;">Nom ar</label>
+                            <input type="text" class="form-control" formControlName="nomar" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="exampleInputNom1">mail</label>
+                            <input type="email" class="form-control" formControlName="mail" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Numéro Téléphone</label>
+                            <input type="tel" class="form-control" formControlName="phoneNumber" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Guide sélection ar</label>
+                            <input type="tel" class="form-control" formControlName="guidear" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Guide sélection fr</label>
+                            <input type="tel" class="form-control" formControlName="guidefr" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Latitude</label>
+                            <input type="tel" class="form-control" formControlName="latitude" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Longititude</label>
+                            <input type="tel" class="form-control" formControlName="longitutide" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Max de tags sélectionnables</label>
+                            <input type="tel" class="form-control" formControlName="maxselec" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Catégorie</label>
+                            <select class="form-control" formControlName="selectedOption" required [disabled]="isSubmitted">
+                                <option *ngFor="let option of options" [value]="option.value">{{ option.label }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <img src="assets/images/plus-square.svg" style="width: 20px;" (click)="AddCategorie.show()">
+                </div>
+            </form>
+        </app-card>
+    </div>
+
+    <div class="col-sm-12" style="margin-bottom: 20px;">
+        <div >
+            <app-card [options]="false" cardClass="tab-card" cardTitle="Spécifications">
+                <div class="container">
+                    <div class="row">
+                        <ng-container class="col" >
+                            <div class="custom-control custom-switch mb-3" *ngFor="let flag of flags;let index=index;">
+                            <input type="checkbox" class="custom-control-input" id="{{flags[index]}}"  (change)="updateSelectedFlags(flag)"  [checked]="roleCheck(flag)" >
+                            <label class="custom-control-label" for="{{flag}}">
+                                {{flag}}</label>
+                                &nbsp; &nbsp; &nbsp;
+                        </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </app-card>
+        </div>
+        
+        <div >
+            <app-card [options]="false" cardClass="tab-card" cardTitle="Tags">
+                <div class="search-container">
+                    <img src="assets/images/plus-square.svg" class="plus-icon" (click)="AddTags.show()">
+                    <input type="text" [(ngModel)]="searchText" (input)="filterTags()" class="search-input" placeholder="Search tags">
+                </div>
+
+                <div class="tag-grid">
+                    <div *ngFor="let tag of filteredTags" 
+                         class="tag-item" 
+                         (click)="onTagSelected(tag)"
+                         [class.selected]="isSelected(tag)">
+                      <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                      <span>{{ tag.libell }}</span>
+                    </div>
+                </div>
+            </app-card>
+        </div>
+
+        <div style="float: right;">
+            <button class="btn btn-secondary" style="margin-right: 5px;" [disabled]="isSubmitted" (click)="resetPage()">Réinitialiser la page</button>
+            <button class="btn btn-primary" (click)="addAdministrations()" type="button"
+                [disabled]="isSubmitted">Ajouter Administration</button>
+        </div>
+    </div>
+</div>
+
+<app-ui-modal #AddCategorie [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+        <div class="text-center" *ngIf="isSubmitted">
+            <div class="spinner-border" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+            <form autocomplete="off" [formGroup]="AddCatForm">
+                <label for="isShow">Visible dans my location</label>   &nbsp; &nbsp; &nbsp;   &nbsp; &nbsp; &nbsp;
+                <input type="checkbox" id="isShow" [(ngModel)]="isShow" (change)="updateIsShow()">&nbsp; &nbsp; &nbsp;   &nbsp; &nbsp; &nbsp;
+                <label for="isdefault">Utiliser default pin </label>   &nbsp; &nbsp; &nbsp;   &nbsp; &nbsp; &nbsp;
+                <input type="checkbox" id="isdefault" [(ngModel)]="isdefault" (change)="updateIsDefaultPin()">
+                <div >
+                    <label for="exampleInputEmail1">Nom fr</label>
+                    <textarea  class="form-control" formControlName="nomfr" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div >
+                    <label style="font: bold;">Nom ar</label>
+                    <textarea class="form-control" formControlName="nomar" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <br><br>
+
+                <input *ngIf="!isDefaultpin" type="file" (change)="uploadImage($event)">
+
+                <br>
+                <br>
+                <p>Tags : </p>
+                   
+                <div class="tag-grid">
+                    <div *ngFor="let tag of tags" 
+                         class="tag-item" 
+                         (click)="onTagCatSelected(tag)"
+                         [class.selected]="isTagSelected(tag)">
+                      <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                      <span>{{ tag.libell }}</span>
+                    </div>
+                </div>
+            </form>
+        </perfect-scrollbar>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAdd" (click)="AddCategorie.hide()">Fermer</button>&nbsp;&nbsp;
+        <button class="btn btn-primary" (click)="addCategorie()" type="button"
+        [disabled]="isSubmitted">Ajouter Catégorie</button>
+    </div>
+</app-ui-modal>
+
+<app-ui-modal #AddTags [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+        <div class="text-center" *ngIf="isSubmitted">
+            <div class="spinner-border" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+            <form autocomplete="off" [formGroup]="AddTagsForm">
+                <div >
+                    <label for="exampleInputEmail1">Nom fr</label>
+                    <textarea  class="form-control" formControlName="nomfr" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div >
+                    <label style="font: bold;">Nom ar</label>
+                    <textarea class="form-control" formControlName="nomar" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div >
+                    <label style="font: bold;">Maximum character</label>
+                    <textarea class="form-control" formControlName="maxchar" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div >
+                    <label style="font: bold;">Commentaire Fr (afficher si le tags open)</label>
+                    <textarea class="form-control" formControlName="commentaire" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div >
+                    <label style="font: bold;">Commentaire Ar (afficher si le tags open)</label>
+                    <textarea class="form-control" formControlName="commentAr" required
+                        [readonly]="isSubmitted"></textarea>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="exampleInputNumTel1">Type de tags</label>
+                        <select class="form-control" formControlName="selectedOption" required [disabled]="isSubmitted">
+                            <option *ngFor="let option of tagsOptionInput" [value]="option.value">{{ option.label }}</option>
+                        </select>
+                    </div>
+                </div>
+                <br><br>
+
+                <input  type="file" (change)="uploadImage($event)">
+
+                <br>
+                <br>
+                <div class="row" style="padding: 20px">
+                    <div class="custom-control custom-switch mb-3" *ngFor="let flag of flagsTags;let index=index;">
+                        <input type="checkbox" class="custom-control-input" id="{{flagsTags[index]}}"  (change)="updateSelectedTgsFlags(flag)"  [checked]="CheckTgsFlgs(flag)" >
+                        <label class="custom-control-label" for="{{flag}}">
+                            {{flag}}</label>
+                            &nbsp; &nbsp; &nbsp;
+                    </div>
+                </div>
+
+                <div formArrayName="fields">
+                    <div *ngFor="let field of fields.controls; let i = index" [formGroupName]="i" class="card mb-3">
+                      <div class="card-body">
+                        <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="id">Field ID</label>
+                            <input class="form-control" formControlName="id" id="id" />
+                            <div *ngIf="isTgasSubmitted && field.get('id').invalid" class="text-danger">
+                              Field ID is required.
+                            </div>
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="labelAr">Label (Arabic)</label>
+                            <input class="form-control" formControlName="labelAr" id="labelAr" />
+                            <div *ngIf="isTgasSubmitted && field.get('labelAr').invalid" class="text-danger">
+                              Field Label Ar is required.
+                            </div>
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="labelFr">Label (French)</label>
+                            <input class="form-control" formControlName="labelFr" id="labelFr" />
+                            <div *ngIf="isTgasSubmitted && field.get('labelFr').invalid" class="text-danger">
+                              Field Label Fr is required.
+                            </div>
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="inputType">Input Type</label>
+                            <select class="form-control" formControlName="inputType" id="inputType">
+                              <option value="0">Text</option>
+                              <option value="1">Number</option>
+                              <option value="2">Dropdown</option>
+                              <option value="3">Switch</option>
+                              <option value="4">Checkbox</option>
+                              <option value="5">Date Picker</option>
+                            </select>
+                            <div *ngIf="isTgasSubmitted && field.get('inputType').invalid" class="text-danger">
+                              Field Input Type is required.
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="required">Required</label>
+                            <div class="custom-control custom-checkbox">
+                              <input type="checkbox" class="custom-control-input" formControlName="required" id="required" />
+                              <label class="custom-control-label" for="required">Required</label>
+                            </div>
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="maxLength">Max Length</label>
+                            <input type="number" class="form-control" formControlName="maxLength" id="maxLength" />
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="hintTextAr">Hint Text (Arabic)</label>
+                            <input class="form-control" formControlName="hintTextAr" id="hintTextAr" />
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="hintTextFr">Hint Text (French)</label>
+                            <input class="form-control" formControlName="hintTextFr" id="hintTextFr" />
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="optionsAr">Options (Arabic)</label>
+                            <input class="form-control" formControlName="optionsAr" id="optionsAr" />
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label for="optionsFr">Options (French)</label>
+                            <input class="form-control" formControlName="optionsFr" id="optionsFr" />
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-danger" (click)="removeField(i)">Remove Field</button>
+                      </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" (click)="addField()">Add Field</button>
+            </form>
+        </perfect-scrollbar>
+    </div>
+    
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAddTgs" (click)="AddTags.hide()">Fermer</button>&nbsp;&nbsp;
+        <button class="btn btn-primary" (click)="addTags()" type="button"
+        [disabled]="isSubmitted">Ajouter Tags</button>
+    </div>
+</app-ui-modal>

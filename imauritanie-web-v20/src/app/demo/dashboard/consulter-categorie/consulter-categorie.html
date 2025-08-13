@@ -1,0 +1,150 @@
+<div class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input 
+                type="text" 
+                id="searchInput" 
+                class="form-control" 
+                [formControl]="searchInput" 
+                placeholder="Chercher une catégorie par son nom" 
+                autocomplete="true"
+              >
+            </div>
+        </div>
+        <div *ngIf="nexitticket">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+    </div>    
+    <div class="col-md-4">
+        <app-card [options]="false" cardTitle="Liste Des Catégories">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initClaims">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+
+                <ng-container *ngFor="let cat of filtredcategorie;let claimsindex=index">
+                    <app-alert (mouseenter)="hoverOn(claimsindex)" (mouseleave)="hoverOff(claimsindex)" (click)="clickRec(cat)" style="cursor: pointer;" [type]="reclamationColor[claimsindex]">
+                        <i class="col-md-6"> {{cat.nomfr}}</i>
+                    </app-alert>
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+ 
+    <div class="col-md-8" *ngIf="clickedCategorie.id">
+        <app-card [options]="false" cardTitle="Details de la catégorie">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-380)+'px'" [style.min-height]="(window.innerHeight-380)+'px'">
+
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.id">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id de la catégorie</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedCategorie.id}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.nomfr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nom fr</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedCategorie.nomfr}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.nomar">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nom ar</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedCategorie.nomar}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.pin">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Pin</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <img [src]="'../../../../assets/images/pin/' + clickedCategorie.pin+'.png'" style="width: 30px;height: 30px;">
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.urlc">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>urlc</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i><a href="{{clickedCategorie.urlc}}">cliquer ici</a></i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedCategorie.isShow">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Visible dans my location </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{(clickedCategorie.isShow)}}</i></app-alert>
+                    </div>
+                </div>
+
+              <div class="tag-grid">
+                        <div *ngFor="let tag of ClickCategorieTags" 
+                             class="tag-item" 
+                            
+                             >
+                          <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                          <span>{{ tag.libell }}</span>
+                        </div>
+                      </div> 
+            </perfect-scrollbar>
+
+            <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAdd" (click)="ModifyCategorie.show();ShowModifyAdministration()">Modifier</button>
+        </app-card>
+    </div>
+</div>
+
+<app-ui-modal #ModifyCategorie [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+            <div class="text-center" *ngIf="isSubmited">
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+            <form autocomplete="off" [formGroup]="ModifyForm">
+                <label for="">Nom fr</label>
+                <input type="text" class="form-control" formControlName="nomfr" required>
+              
+                <label style="font: bold;">Nom ar</label>
+                <input type="text" class="form-control" formControlName="nomar" required>
+   
+                <label for="exampleInputNom1">pin  </label>
+                <img [src]="'../../../../assets/images/pin/' + clickedCategorie.pin+'.png'" style="width: 30px;height: 30px;">
+                <br>                                            
+                <img [src]='clickedCategorie.urlc' style="width: 30px;height: 30px;">
+
+                <input  type="file" (change)="uploadImage($event)"><br>
+                                 
+                <label for="ischecked">isShow</label>
+                <input type="checkbox"  id="ischecked"  (change)="updateisShecked()"  [checked]="CheckIsChecked()" >
+            </form>  
+
+            <div class="tag-grid">
+                <div *ngFor="let tag of tags" 
+                     class="tag-item" 
+                     (click)="onTagSelected(tag)"
+                     [class.selected]="isSelected(tag)">
+                  <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                  <span>{{ tag.libell }}</span>
+                </div>
+            </div>
+        </perfect-scrollbar>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeModify" (click)="ModifyCategorie.hide()">Fermer</button>
+        <button class="btn btn-primary" type="button" (click)="ModifierCategorie()"
+        [disabled]="isSubmited">Modifier</button>
+    </div>
+</app-ui-modal>

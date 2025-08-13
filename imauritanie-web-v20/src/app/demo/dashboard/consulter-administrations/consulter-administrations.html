@@ -1,0 +1,219 @@
+<div class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input 
+                type="text" 
+                id="searchInput" 
+                class="form-control" 
+                [formControl]="searchInput" 
+                placeholder="Chercher une administration par son nom" 
+                autocomplete="true"
+              >
+            </div>
+        </div>
+        <div *ngIf="nexitticket">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <app-card [options]="false" cardTitle="Liste Des Administrations">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initClaims">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+
+                <ng-container *ngFor="let admin of filtredadministrations;let claimsindex=index">
+                    <app-alert (mouseenter)="hoverOn(claimsindex)" (mouseleave)="hoverOff(claimsindex)" (click)="clickRec(admin)" style="cursor: pointer;" [type]="reclamationColor[claimsindex]">
+                        <i class="col-md-6"> {{admin.nomfr}}</i>
+                    </app-alert>
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+ 
+    <div class="col-md-8" *ngIf="clickedAdmin.id">
+        <app-card [options]="false" cardTitle="Details de l'administration">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-380)+'px'" [style.min-height]="(window.innerHeight-380)+'px'">
+
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.id">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i> Max tags </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.maxselec}}</i></app-alert>
+                    </div>
+                </div>
+
+                <div class="row" style="width: 100%"  >
+                    <div class="col-md-5">
+                        <app-alert type="light"><i> Link </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{deeplink}}</i></app-alert>
+                    </div>
+                </div>
+                
+                <div class="row " style="width: 100%">
+                    <div class="custom-control custom-switch mb-3" *ngFor="let flag of flags;let index=index;">
+                        <input type="checkbox" class="custom-control-input" id="{{flags[index]}}"   [checked]="roleCheck(flag)" disabled>
+                        <label class="custom-control-label" for="{{flag}}">
+                            {{flag}}</label>
+                            &nbsp; &nbsp; &nbsp;
+                    </div>
+                </div>
+
+                <div class="tag-grid">
+                    <div *ngFor="let tag of ClickAdadminTags" 
+                         class="tag-item" 
+                         (click)="onTagSelected(tag)"
+                         >
+                      <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                      <span>{{ tag.libell }}</span>
+                    </div>
+                </div>
+                <div class="row " style="width: 100%"></div>
+            </perfect-scrollbar>
+            <div class="row" style="width: 100%"  *ngIf="clickedAdmin.maxselec">
+                <div class="col-md-5">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAdd" (click)="ShowModifyAdministration();ModifyAdministration.show()">Modifier</button>
+                </div>
+                <div class="col-md-5">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAdd" (click)="CreateQrCode.show()">Générer Qrcode</button>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>
+
+<app-ui-modal #ModifyAdministration [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+            <form autocomplete="off" [formGroup]="ModifyForm">
+                <label for="exampleInputEmail1">Nom fr</label>
+                <input type="text" class="search-input" formControlName="nomfr" required>
+              
+                <label style="font: bold;">Nom ar</label>
+                <input type="text" class="search-input" formControlName="nomar" required>
+   
+                <label for="exampleInputNom1">mail</label>
+                <input type="email" class="search-input" formControlName="mail" required>
+                      
+                <label for="exampleInputNumTel1">Numéro Téléphone</label>
+                <input type="tel" class="search-input" formControlName="phoneNumber" required>
+                 
+                <label for="exampleInputNumTel1">Guide sélection ar</label>
+                <input type="tel" class="search-input" formControlName="guidear" required>
+                     
+                <label for="exampleInputNumTel1">Guide sélection fr</label>
+                <input type="tel" class="search-input" formControlName="guidefr" required>
+                      
+                <label for="exampleInputNumTel1">Latitude</label>
+                <input type="tel" class="search-input" formControlName="latitude" required>
+                   
+                <label for="exampleInputNumTel1">Longititude</label>
+                <input type="tel" class="search-input" formControlName="longitutide" required>
+        
+                <label for="exampleInputNumTel1">Max de tags sélectionnables</label>
+                <input type="tel" class="search-input" formControlName="maxselec" required>
+            </form>  
+
+            <div class="custom-control custom-switch mb-3" *ngFor="let flag of flags;let index=index;">
+                <input type="checkbox" class="custom-control-input" id="{{flags[index].substr(1)}}"  (change)="updateSelectedFlags(flag)"  [checked]="roleCheck(flag)" >
+                <label class="custom-control-label" for="{{flag.substr(1)}}">
+                    {{flag}}</label>
+                    &nbsp; &nbsp; &nbsp;
+            </div>
+            <div class="search-container">
+                <input type="text" [(ngModel)]="searchText" (input)="filterTags()" class="search-input" placeholder="Search tags">
+            </div>
+            <div class="tag-grid">
+                <div *ngFor="let tag of filteredTags" 
+                     class="tag-item" 
+                     (click)="onTagSelected(tag)"
+                     [class.selected]="isSelected(tag)">
+                  <img [src]="tag.urlt" alt="{{ tag.libell }}">
+                  <span>{{ tag.libell }}</span>
+                </div>
+            </div>
+        </perfect-scrollbar>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeModify" (click)="ModifyAdministration.hide()">Fermer</button>
+        <button class="btn btn-primary" type="button" (click)="ModifyAdministrations()"
+        [disabled]="isSubmitted">Modifier</button>
+    </div>
+</app-ui-modal>
+
+<app-ui-modal #CreateQrCode [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+            <div class="custom-control custom-switch mb-3">
+                <input type="checkbox" class="custom-control-input" id="isExpire" [disabled]="isSubmitted"
+                    [checked]="isExpire" (change)="Expire()">
+                <label class="custom-control-label" for="isExpire">
+                   Expire</label>
+            </div>
+            <input type="date" class="form-control" [(ngModel)]="selectedDate" (change)="convertToTimestamp()"  *ngIf="isExpire">
+             
+            <img *ngIf="initQrcode" src="http://api.qrserver.com/v1/create-qr-code/?data={{MakeQrcode(isExpire?2:1,timestamp)}}&size=200x200&color=006400"  style="max-width: 100%;" title="" />
+        </perfect-scrollbar>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeModify" (click)="CreateQrCode.hide()">Fermer</button>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <button class="btn btn-primary" type="button" (click)="initQr()"
+        [disabled]="isSubmitted">Générer</button>
+    </div>
+</app-ui-modal>Id de l'administration</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.id}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.nomfr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nomfr</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.nomfr}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdminCatego">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Catégorie</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdminCatego}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.nomar">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nom ar</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.nomar}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.tagsguidear">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Guide tags ar</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.tagsguidear}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.tagsguidefr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Guide tags fr</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedAdmin.tagsguidefr}}</i></app-alert>
+                    </div>
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedAdmin.maxselec">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>

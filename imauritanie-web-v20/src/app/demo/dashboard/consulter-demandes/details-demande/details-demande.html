@@ -1,0 +1,436 @@
+<!-- details-demande.component.html -->
+<app-card [options]="false" cardTitle="Détails de la Demande">
+  <perfect-scrollbar 
+    [style.max-height]="(window.innerHeight-350)+'px'" 
+    [style.min-height]="(window.innerHeight-350)+'px'">
+    
+    <div>
+      <!-- Request Type 0: Position and Photo -->
+      @if (demandeTypeSelected()[0]) {
+        <div class="row">
+          <div class="row" style="width: 100%">
+            <div class="col-md-10">
+              <app-alert type="light"><i>Position sur Maps et Photo</i></app-alert>
+            </div>
+            <div class="col-md-2">
+              <button 
+                type="button" 
+                class="btn btn-primary" 
+                [disabled]="isLoading()"
+                (click)="consultAgree(MapsAndPhoto)">
+                @if (isLoading()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Voir
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngTemplateOutlet="commonDemandeInfo"></ng-container>
+          <ng-container *ngTemplateOutlet="statusInfo"></ng-container>
+        </div>
+      }
+
+      <!-- Request Type 1: Identity Verification -->
+      @if (demandeTypeSelected()[1]) {
+        <div class="row">
+          <div class="row" style="width: 100%">
+            <div class="col-md-10">
+              <app-alert type="light"><i>Photo de vérification</i></app-alert>
+            </div>
+            <div class="col-md-2">
+              <button 
+                type="button" 
+                class="btn btn-primary" 
+                [disabled]="isLoading()"
+                (click)="VerificationIdentity.show(); consultPhoto()">
+                @if (isLoading()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Voir
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngTemplateOutlet="commonDemandeInfo"></ng-container>
+          <ng-container *ngTemplateOutlet="statusInfo"></ng-container>
+        </div>
+      }
+
+      <!-- Request Type 2: Wallet -->
+      @if (demandeTypeSelected()[2]) {
+        <div class="row">
+          <ng-container *ngTemplateOutlet="basicDemandeInfo"></ng-container>
+
+          <div class="row" style="width: 100%">
+            <div class="col-md-5">
+              <app-alert type="light"><i>Type Portefeuille</i></app-alert>
+            </div>
+            <div class="col-md-5">
+              <app-alert type="light">
+                <i>{{ walletType[clickedDemande().parametreDemande.type] }}</i>
+              </app-alert>
+            </div>
+          </div>
+
+          <perfect-scrollbar>
+            <div class="row" style="width: 100%">
+              <div class="col-md-3">
+                <app-alert type="light"><i></i></app-alert>
+              </div>
+              <div class="col-md-3">
+                <app-alert type="light"><i>En Cours</i></app-alert>
+              </div>
+              <div class="col-md-3">
+                <app-alert type="light"><i>Limit</i></app-alert>
+              </div>
+              <div class="col-md-3">
+                <app-alert type="light"><i>Totals</i></app-alert>
+              </div>
+            </div>
+
+            @for (item of [
+              {label: 'Operation', prop: 'operation', limitProp: 'operationLimit', totalProp: 'operations'},
+              {label: 'Periode', prop: 'period', limitProp: 'periodLimit', totalProp: 'periods'},
+              {label: 'Transfer', prop: 'transfer', limitProp: 'transferLimit', totalProp: 'transfers'},
+              {label: 'Retrait', prop: 'withdrawal', limitProp: 'withdrawalLimit', totalProp: 'withdrawals'}
+            ]; track item.prop) {
+              <div class="row" style="width: 100%">
+                <div class="col-md-3">
+                  <app-alert type="light"><i>{{ item.label }}</i></app-alert>
+                </div>
+                <div class="col-md-3">
+                  <app-alert type="light">
+                    <i>{{ clickedDemande().parametreDemande[item.prop] }}</i>
+                  </app-alert>
+                </div>
+                <div class="col-md-3">
+                  <app-alert type="light">
+                    <i>{{ clickedDemande().parametreDemande[item.limitProp] }}</i>
+                  </app-alert>
+                </div>
+                <div class="col-md-3">
+                  <app-alert type="light">
+                    <i>{{ clickedDemande().parametreDemande[item.totalProp] }}</i>
+                  </app-alert>
+                </div>
+              </div>
+            }
+          </perfect-scrollbar>
+
+          <ng-container *ngTemplateOutlet="statusInfo"></ng-container>
+        </div>
+      }
+    </div>
+  </perfect-scrollbar>
+
+  <!-- Action Buttons -->
+  @if (canShowActionButtons()) {
+    <div class="row">
+      <div class="col-md-12 text-center">
+        <button 
+          type="button" 
+          class="btn btn-success me-2" 
+          [disabled]="isLoading()"
+          (click)="confirmDemande()">
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          Confirmer
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-danger" 
+          [disabled]="isLoading()"
+          (click)="justificationRefuseModal.show()">
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          Rejeter
+        </button>
+      </div>
+    </div>
+  }
+</app-card>
+
+<!-- Templates -->
+<ng-template #basicDemandeInfo>
+  <div class="row" style="width: 100%">
+    <div class="col-md-5">
+      <app-alert type="light"><i>Id de la Demande</i></app-alert>
+    </div>
+    <div class="col-md-5">
+      <app-alert type="light"><i>{{ clickedDemande().id }}</i></app-alert>
+    </div>
+  </div>
+
+  <div class="row" style="width: 100%">
+    <div class="col-md-5">
+      <app-alert type="light"><i>Id de l'Utilisateur</i></app-alert>
+    </div>
+    <div class="col-md-5">
+      <app-alert type="light"><i>{{ clickedDemande().idUser }}</i></app-alert>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #commonDemandeInfo>
+  <ng-container *ngTemplateOutlet="basicDemandeInfo"></ng-container>
+
+  @if (clickedDemande().parametreDemande.email) {
+    <div class="row" style="width: 100%">
+      <div class="col-md-5">
+        <app-alert type="light"><i>Email de l'Utilisateur</i></app-alert>
+      </div>
+      <div class="col-md-5">
+        <app-alert type="light"><i>{{ clickedDemande().parametreDemande.email }}</i></app-alert>
+      </div>
+      <div class="col-md-2">
+        <app-alert type="light">
+          <img 
+            src="assets/images/showInfo.png" 
+            #justifyingImage1 
+            (click)="showJustificationModal('email', justificationModal, justification, justifyingImage1)"
+            alt="Show info">
+        </app-alert>
+      </div>
+    </div>
+  }
+
+  <div class="row" style="width: 100%">
+    <div class="col-md-5">
+      <app-alert type="light"><i>Numéro de téléphone de l'Utilisateur</i></app-alert>
+    </div>
+    <div class="col-md-5">
+      <app-alert type="light"><i>{{ clickedDemande().parametreDemande.phoneNumber }}</i></app-alert>
+    </div>
+    <div class="col-md-2">
+      <app-alert type="light">
+        <img 
+          src="assets/images/showInfo.png" 
+          #justifyingImage2 
+          (click)="showJustificationModal('phoneNumber', justificationModal, justification, justifyingImage2)"
+          alt="Show info">
+      </app-alert>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #statusInfo>
+  @if (clickedDemande().status) {
+    <div class="row" style="width: 100%">
+      <div class="col-md-5">
+        <app-alert type="light"><i>Traité</i></app-alert>
+      </div>
+      <div class="col-md-5">
+        <app-alert type="light"><i>{{ isTraited() }}</i></app-alert>
+      </div>
+    </div>
+
+    <div class="row" style="width: 100%">
+      <div class="col-md-5">
+        <app-alert type="light"><i>Traité le</i></app-alert>
+      </div>
+      <div class="col-md-5">
+        <app-alert type="light">
+          <i>{{ timestampToDate(clickedDemande().traitedTime) }}</i>
+        </app-alert>
+      </div>
+    </div>
+
+    <div class="row" style="width: 100%">
+      <div class="col-md-5">
+        <app-alert type="light"><i>Décision</i></app-alert>
+      </div>
+      <div class="col-md-5">
+        <app-alert type="light"><i>{{ decisionText() }}</i></app-alert>
+      </div>
+    </div>
+
+    @if (clickedDemande().status === 2) {
+      <div class="row" style="width: 100%">
+        <div class="col-md-5">
+          <app-alert type="light"><i>Description</i></app-alert>
+        </div>
+        <div class="col-md-5">
+          <app-alert type="light"><i>{{ clickedDemande().raison }}</i></app-alert>
+        </div>
+      </div>
+    }
+
+    <div class="row" style="width: 100%">
+      <div class="col-md-5">
+        <app-alert type="light"><i>Traité par</i></app-alert>
+      </div>
+      <div class="col-md-5">
+        <app-alert type="light"><i>{{ clickedDemande().traitedBy }}</i></app-alert>
+      </div>
+      <div class="col-md-2">
+        <app-alert type="light">
+          <img 
+            src="assets/images/showInfo.png" 
+            #justifyingImage3 
+            (click)="showJustificationModal('traitedBy', justificationModal, justification, justifyingImage3)"
+            alt="Show info">
+        </app-alert>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<!-- Modals -->
+<app-ui-modal #MapsAndPhoto [dialogClass]="'modal-xl'" [containerClick]="false">
+  <div class="app-modal-header">
+    <h5 class="modal-title">Position et Photo de l'agrée</h5>
+  </div>
+  <div class="app-modal-body">
+    <form [formGroup]="justificationForm" (ngSubmit)="submitJustification()">
+      <div class="col-md-12">
+        <input 
+          type="text" 
+          class="form-control" 
+          formControlName="justification"
+          placeholder="Justification"
+          [class.is-invalid]="justificationControl?.invalid && justificationControl?.touched">
+        
+        @if (justificationControl?.invalid && justificationControl?.touched) {
+          <div class="invalid-feedback">
+            @if (justificationControl?.errors?.['required']) {
+              La justification est requise.
+            }
+            @if (justificationControl?.errors?.['minlength']) {
+              La justification doit contenir au moins 3 caractères.
+            }
+          </div>
+        }
+      </div>
+    </form>
+  </div>
+  <div class="app-modal-footer">
+    <button 
+      type="button" 
+      class="btn btn-secondary me-2" 
+      (click)="justificationModal.hide(); justificationForm.reset()">
+      Fermer
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-primary" 
+      [disabled]="justificationForm.invalid || isLoading()"
+      (click)="submitJustification()">
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      Justifier
+    </button>
+  </div>
+</app-ui-modal>
+
+<app-ui-modal #justificationRefuseModal [containerClick]="false">
+  <div class="app-modal-header">
+    <h5 class="modal-title">Justification pour Refuser la demande</h5>
+    <button type="button" class="close basic-close" (click)="justificationRefuseModal.hide()">
+      <span>&times;</span>
+    </button>
+  </div>
+  <div class="app-modal-body">
+    <form [formGroup]="refuseJustificationForm" (ngSubmit)="submitRefusalJustification()">
+      <div class="col-md-12">
+        <input 
+          type="text" 
+          class="form-control" 
+          formControlName="refuseJustification"
+          placeholder="Justification"
+          [class.is-invalid]="refuseJustificationControl?.invalid && refuseJustificationControl?.touched">
+        
+        @if (refuseJustificationControl?.invalid && refuseJustificationControl?.touched) {
+          <div class="invalid-feedback">
+            @if (refuseJustificationControl?.errors?.['required']) {
+              La justification est requise.
+            }
+            @if (refuseJustificationControl?.errors?.['minlength']) {
+              La justification doit contenir au moins 3 caractères.
+            }
+          </div>
+        }
+      </div>
+    </form>
+  </div>
+  <div class="app-modal-footer">
+    <button 
+      type="button" 
+      class="btn btn-secondary me-2" 
+      (click)="justificationRefuseModal.hide(); refuseJustificationForm.reset()">
+      Fermer
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-danger" 
+      [disabled]="refuseJustificationForm.invalid || isLoading()"
+      (click)="submitRefusalJustification()">
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      Rejeter
+    </button>
+  </div>
+</app-ui-modal>">
+    <div class="row">
+      <div class="col-md-6">
+        <app-map></app-map>
+      </div>
+      <div class="col-md-6">
+        <app-agree-details></app-agree-details>
+      </div>
+    </div>
+  </div>
+  <div class="app-modal-footer">
+    <button 
+      type="button" 
+      class="btn btn-secondary" 
+      (click)="MapsAndPhoto.hide(); removeAllMarkers()">
+      Fermer
+    </button>
+  </div>
+</app-ui-modal>
+
+<app-ui-modal #VerificationIdentity [containerClick]="false">
+  <div class="app-modal-header">
+    <h5 class="modal-title">Photo de vérification</h5>
+  </div>
+  <div class="app-modal-body">
+    <div class="row">
+      <div class="col-md-12">
+        <img [src]="urlCin" style="width: 100%;" alt="Photo de vérification">
+        <hr>
+      </div>
+    </div>
+    @if (clickedDemande().parametreDemande) {
+      <div class="row">
+        <div class="col-md-12">
+          Cin: <i>{{ clickedDemande().parametreDemande.cin }}</i>
+        </div>
+        <div class="col-md-12">
+          Nom et Prénom: <i>{{ clickedDemande().parametreDemande.fullName }}</i>
+        </div>
+        <div class="col-md-12">
+          Date de naissance: <i>{{ clickedDemande().parametreDemande.birthDate }}</i>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="app-modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="VerificationIdentity.hide()">
+      Fermer
+    </button>
+  </div>
+</app-ui-modal>
+
+<app-ui-modal #justificationModal [containerClick]="false">
+  <div class="app-modal-header">
+    <h5 class="modal-title">Justification pour voir la donnée cachée</h5>
+    <button type="button" class="close basic-close" (click)="justificationModal.hide()">
+      <span>&times;</span>
+    </button>
+  </div>
+  <div class="app-modal-body
