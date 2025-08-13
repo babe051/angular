@@ -1,0 +1,211 @@
+<div class="row" style="margin-left: -15px;">
+
+    <app-alert type="{{type}}" dismiss="true" class="alert" id="alert" hidden>{{alertText}}</app-alert>
+
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input 
+                type="text" 
+                id="searchInput" 
+                class="form-control" 
+                [formControl]="searchInput" 
+                placeholder="Chercher une réclamation par le numéro de téléphone de l'utilisateur" 
+                autocomplete="true">
+                <!-- (keyup)="verifyingSearch($event)"  -->
+                <!-- <input type="date" id="createdDate" #searchInputdate required="required"> -->
+                <!-- <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="GetClaimsBynum(searchInput.value)">
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="!isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span> -->
+            </div>
+        </div>
+        <div *ngIf="nexitticket">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+        
+
+
+
+    </div>
+    <div class="col-md-4">
+        <app-card [options]="false" cardTitle="Liste Des Réclamations">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initClaims">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <ng-container *ngFor="let claims of filteredreclamations;let claimsindex=index">
+                    <app-alert (mouseenter)="hoverOn(claimsindex)" (mouseleave)="hoverOff(claimsindex)" (click)="clickRec(claims)" style="cursor: pointer;" [type]="reclamationColor[claimsindex]">
+                        <div class="row">
+                            <i class="col-md-6"> {{claims.numero}}</i>
+                            <i class="col-md-6 text-right"> {{timestampToDate(claims.date)}}</i>
+                        </div>
+                    </app-alert>
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <!-- <div class="col-md-8" *ngIf="typeExiste">
+
+        <app-claim-details></app-claim-details>
+    </div>
+    <div class="col-md-8" *ngIf="!typeExiste">
+        
+        <app-card [options]="false" cardTitle="Details de la Reclamation">
+            <div style="height: 316px;"></div>
+        </app-card>
+
+    </div> -->
+    <div class="col-md-8" *ngIf="clickedRec.idClaim">
+        <app-card [options]="false" cardTitle="Details de la Réclamation">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-380)+'px'" [style.min-height]="(window.innerHeight-380)+'px'">
+            
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.idClaim">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id de la réclamation</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedRec.idClaim}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.Adminnom">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Administration</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedRec.Adminnom}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.numero">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Numéro de l'utilisateur</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedRec.numero}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+            
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.tags">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Sujet de la réclamation</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="search-filter">
+                            <div class="filter-chip" *ngFor="let item of TagsClaim; let i = index" [ngStyle]="{'background-color': item.color}">
+                               <div *ngIf="item.ordre!='null'" >{{item.ordre}}&nbsp;</div>
+        
+                              {{ item.nom }}
+                            
+        
+        
+                              <div class="stars" *ngIf="item.stars!=6 && item.stars!=undefined && item.stars!=null" >
+                               <ng-container *ngFor="let star of getStars(item.stars)">
+                                 ★ <!-- Etoile pleine -->
+                               </ng-container>
+                             
+                             </div>
+        
+                                <br>
+                            <div class="description" *ngIf="item.description!='null'">{{ item.description }}</div>
+                              
+                            </div>
+                            
+                         
+                      
+                          </div>
+                        <!-- <app-alert type="light"><i>{{clickedRec.tags}}</i></app-alert> -->
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.comment">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Commentaire</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedRec.comment}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  >
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Etat de la réclamation</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{getStatus(clickedRec.status)}}</i></app-alert>
+                    </div>
+                  
+
+                </div>
+                
+               
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.satisfaction">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Satisfication</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedRec.satisfaction}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.date">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i> Date de la création</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{timestampToDate(clickedRec.date)}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.url">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Image</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i><a href="{{ClickedClaimUrl}}" target="_blank"> Cliquer ici</a></i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedRec.positionUser">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Position</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i><a href="{{ClickedClaimPosUrl}}" target="_blank"> Cliquer ici</a></i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+            
+            </perfect-scrollbar>
+        <br>
+          
+           
+            <div class="col-md-12 text-center" *ngIf="isModerateur">
+                <div class="spinner-border" role="status" *ngIf="isloading" >
+                
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-success" (click)="Archiver()" >
+                       Désarchiver</button>
+                </div>
+            </div>
+        </app-card>
+    </div>
+
+</div>

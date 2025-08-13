@@ -1,0 +1,211 @@
+<app-alert type="{{type}}" dismiss="true" class="alert" id="alert" hidden>{{alertText}}</app-alert>
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+  <app-alert type="danger" dismiss="false" class="alert">
+    <h3>Vous ne posséde pas la permission de consulter les administrateurs!<br>
+      Veuillez contacter votre administrateur pour cette permission</h3>
+  </app-alert>
+</div>
+<div *ngIf="adminGotTheRole" class="row">
+
+  <div class="col-sm-12 m-b-15">
+    <div id="main-search" class="main-search open">
+        <!-- <div class="input-group">
+            <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher une réclamation par le numéro de téléphone de l'utilisateur" autocomplete="off" onkeydown = "if (event.keyCode == 13)
+            document.getElementById('click-search').click()"> -->
+
+<div class="input-group">
+<input 
+type="text" 
+id="searchInput" 
+class="form-control" 
+[formControl]="searchInput" 
+placeholder="Chercher un admin par son nom" 
+autocomplete="true"
+>
+
+
+            <!-- (keyup)="verifyingSearch($event)"  -->
+            <!-- <input type="date" id="createdDate" #searchInputdate required="required"> -->
+            <!-- <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="GetClaimsBynum(searchInput.value)" >
+            </span>
+            <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="isSearching" (click)="endSearch()">
+                <span aria-hidden="true">×</span>
+            </span> -->
+        </div>
+    </div>
+    <div *ngIf="nexitticket">
+        <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+            <h6>Aucune résultat trouvée</h6>
+        </app-alert>
+    </div>
+    
+</div>
+    <!-- <div id="main-search" class="main-search open">
+      <div class="input-group">
+        <input type="text" id="m-search" class="form-control" placeholder="Chercher" [style.width]="'130px'" #search>
+        <span class="input-group-append search-btn btn btn-primary feather icon-search input-group-text"
+          (click)="search(search.value)">
+        </span>
+      </div>
+    </div> -->
+ 
+  
+  <div class="col-md-4" style="margin-left: -15px;">
+    <app-card [options]="false" cardTitle="Liste des Administrateurs">
+
+      <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'"
+        [style.min-height]="(window.innerHeight-350)+'px'">
+        <div class="text-center" *ngIf="isLoading">
+          <div class="spinner-border" role="status">
+            <span class="sr-only">Loading...</span>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <ng-container>
+            <ng-container *ngFor="let admin of filteredadmins;let adminIndex=index;">
+              <app-alert style="cursor: pointer;" [type]="adminsColor[adminIndex]" (mouseenter)="hoverOn(adminIndex)"
+                (mouseleave)="hoverOff(adminIndex)" (click)="adminClicked(admin)">
+                <div class="row" style="margin-left: -20px;margin-right: -10px;">
+                  <i *ngIf="!admin.nom && !admin.prenom" class="col-md-12 text-left">{{admin.userName}} </i>
+                  <i *ngIf="admin.nom && admin.prenom" class="col-md-12 text-left">{{admin.nom}} {{admin.prenom}}</i>
+                </div>
+              </app-alert>
+            </ng-container>
+          </ng-container>
+        </div>
+      </perfect-scrollbar>
+    </app-card>
+  </div>
+  <div class="col-md-8">
+    <app-card [options]="false" cardTitle="Details de l'Administrateur">
+      <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'"
+        [style.min-height]="(window.innerHeight-350)+'px'">
+        <div class="table-responsive" *ngIf="clickedAdmin.email">
+          <table class="table">
+            <thead>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Statut</th>
+                <th>{{clickedAdmin.accountStatut === 1 ?'Débloqué' : 'Bloqué'}}</th>
+                <th style="text-align: center;" *ngIf="adminCanBlockUnblock">
+                  <div *ngIf="clickedAdmin.accountStatut === 1"> 
+                    <img src="assets/images/block.png"  (click)="blockOrUnblockAdmin($event)">
+                  </div>
+                  <div *ngIf="clickedAdmin.accountStatut != 1"> 
+                    <img src="assets/images/unblock.png" (click)="blockOrUnblockAdmin($event)">
+                  </div>
+
+                </th>
+              </tr>
+              <tr>
+                <th>Administrateur supérieur</th>
+                <th>{{clickedAdmin.isMaster ?'Oui' : 'Non'}}</th>
+                <th style="text-align: center;" *ngIf="adminCanMakeOtherMaster">
+                  <img src="assets/images/loading.gif" #img hidden style="cursor: auto;">
+                  <div class="custom-control custom-switch" #checkbox>
+                    <input type="checkbox" class="custom-control-input" id="isMaster" [disabled]="isSubmitted"
+                      [checked]="clickedAdmin.isMaster" (change)="master(checkbox,img)">
+                    <label class="custom-control-label" for="isMaster">
+                    </label>
+                  </div>
+
+                </th>
+              </tr>
+              <tr>
+                <th>Prénom</th>
+                <th>{{clickedAdmin.prenom}}</th>
+                <th>
+                  <!-- <img src="assets/images/showInfo.png" #justifyingImage -->
+                </th>
+              </tr>
+              <tr>
+                <th>Nom</th>
+                <th>{{clickedAdmin.nom}}</th>
+                <th style="text-align: right;">
+                  <!-- <img src="assets/images/showInfo.png" #justifyingImage> -->
+                </th>
+              </tr>
+              <tr>
+                <th>Numéro de Téléphone</th>
+                <th>{{clickedAdmin.phoneNumber}}</th>
+                <!-- <th style="text-align: center;">
+                  <img src="assets/images/showInfo.png" #justifyingImage1
+                    (click)="justifying('phoneNumber',justificationModal,justification,justifyingImage1)">
+                </th> -->
+              </tr>
+              <tr>
+                <th>Adresse Email</th>
+                <th>{{clickedAdmin.email}}</th>
+                <!-- <th style="text-align: center;">
+                  <img src="assets/images/showInfo.png" #justifyingImage2
+                    (click)="justifying('email',justificationModal,justification,justifyingImage2)">
+                </th> -->
+              </tr>
+
+              <tr>
+                <th>Rôle</th>
+                <th>{{clickedAdmin.rolesGroupe ? clickedAdmin.rolesGroupe.length : 0}}</th>
+                <th style="text-align: center;">
+                  <img *ngIf="adminCanChangeRoles" src="assets/images/edit.png"
+                    (click)="editRolesPop.show();editRoles()">
+                </th>
+              </tr>
+              <tr>
+                <th>Date de la création</th>
+                <th>{{timestampToDate(clickedAdmin.created)}}</th>
+                <th style="text-align: right;">
+                </th>
+              </tr>
+              <tr *ngIf="clickedAdmin.updated">
+                <th>Dernière mise à jour</th>
+                <th>{{timestampToDate(clickedAdmin.updated)}}</th>
+                <th style="text-align: right;">
+                </th>
+              </tr>
+              <!-- <tr *ngIf="clickedAdmin.administration">
+                <th>Administrations</th>
+                <th>{{clickedAdmin.administration}}</th>
+                <th style="text-align: right;">
+                </th>
+              </tr> -->
+            </tbody>
+          </table>
+        </div>
+      </perfect-scrollbar>
+    </app-card>
+  </div>
+</div>
+
+
+
+<app-ui-modal #editRolesPop [dialogClass]="'modal-xl'" [containerClick]="false">
+  <div class="app-modal-body">
+    <div class="container" *ngIf="adminGotTheRole">
+      <app-roles></app-roles>
+    </div>
+  </div>
+  <div class="app-modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="editRolesPop.hide()">Fermer</button>
+    <button type="button" class="btn btn-primary" id="saveChangeBtn"
+      (click)="saveChanges(editRolesPop)">Sauvegarder</button>
+  </div>
+</app-ui-modal>
+
+<app-ui-modal #justificationModal [containerClick]="false">
+  <div class="app-modal-header">
+    <h5 class="modal-title">Justification pour voir la donnée cachée </h5>
+    <button type="button" class="close basic-close" data-dismiss="modal"  style="margin-right: 10px;" aria-label="Close"
+      (click)="justificationModal.hide()"><span aria-hidden="true">&times;</span></button>
+  </div>
+  <div class="app-modal-body">
+    <div class="col-md-12">
+      <input type="text" class="form-control" #justification placeholder="Justification">
+    </div>
+  </div>
+  <div class="app-modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;"
+      (click)="justificationModal.hide();justification.value=''">Fermer</button>
+    <button type="button" class="btn btn-primary" (click)="justify(justificationModal,justification)">Justifier</button>
+  </div>
+</app-ui-modal>

@@ -1,0 +1,60 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex align-items-center">
+          <i class="fas fa-check-circle card-icon text-success me-3"></i>
+          <div>
+            <p class="card-category mb-1">Contributions résolues</p>
+            <h4 class="card-title mb-0">{{contributionresolu}}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex align-items-center">
+          <i class="fas fa-hourglass-half card-icon text-warning me-3"></i>
+          <div>
+            <p class="card-category mb-1">Contributions en cours</p>
+            <h4 class="card-title mb-0">{{contributionencours}}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex align-items-center">
+          <i class="fas fa-clock card-icon text-danger me-3"></i>
+          <div>
+            <p class="card-category mb-1">Contributions en attentes</p>
+            <h4 class="card-title mb-0">{{contributionenattente}}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-xl-8 col-md-12 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="card-title">Contributions</h5>
+        </div>
+        <div class="card-body">
+          <div id="AlineChart"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-12 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="card-title">Statistiques</h5>
+        </div>
+        <div class="card-body">
+          <div id="doughnutChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

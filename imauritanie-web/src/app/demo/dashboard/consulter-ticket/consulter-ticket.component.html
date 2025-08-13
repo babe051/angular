@@ -1,0 +1,287 @@
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+    <app-alert type="danger" dismiss="true" class="alert">
+        <h3>Vous ne posséde pas la permission de consulter les tickets!<br> Veuillez contacter votre administrateur pour cette permission</h3>
+    </app-alert>
+</div>
+
+<div *ngIf="adminGotTheRole" class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher un ticket par le numéro de téléphone du bénéficiaire" autocomplete="off" onkeydown = "if (event.keyCode == 13)
+                document.getElementById('click-search').click()">
+                <!-- (keyup)="verifyingSearch($event)"  -->
+                <!-- <input type="date" id="createdDate" #searchInputdate required="required"> -->
+                <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="Search(searchInput.value)">
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="!isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span>
+            </div>
+        </div>
+        <div *ngIf="nexitticket">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+        
+
+
+
+    </div>
+    <div *ngIf="isSearching && !exitticket && !nexitticket" class="col-md-12" style="margin-top: 50px;display: flex;justify-content: center;">
+            <div class="spinner-border" role="status" >
+                <span class="sr-only">Loading...</span>
+            </div>            
+        
+    </div>
+    <div class="col-md-4" *ngIf="exitticket">
+        <app-card [options]="false" cardTitle="Liste des tickets">
+
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="divsearch">
+                    <div class="search-bar">
+                      <div class="col">
+                        <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                      </div>
+                      <div class="col">
+                        <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                      </div>
+                      <div class="col">
+                        <button class="search-button" (click)="searchDateTicket(searchInput.value)">Search</button>
+                      </div>
+                      <div class="row" id="som">
+                        <p>Total des tickets  </p>
+                        <p>{{somme}}</p>
+                        </div>
+                    </div>
+                  </div>
+                
+                <div class="text-center" *ngIf="initTicket">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <ng-container *ngFor="let ticket1 of ticketDate;let ticketIndex=index" >
+                    <app-alert style="cursor: pointer;" [type]="ticketColor[ticketIndex]" (mouseenter)="hoverOntickets(ticketIndex)" (mouseleave)="hoverOfftickets(ticketIndex)" (click)="ticketClicked1(ticketIndex)" *ngIf="ticket1.destinataire && (Numbersearch != ticket1.acheteur)">
+                        <div class="row" id="listeticket" >
+                            <i class="col-md-12" ng> {{ticket1.date1}}</i>
+                        </div>
+                    </app-alert>
+                    <app-alert style="cursor: pointer;" [type]="ticketColor[ticketIndex]" (mouseenter)="hoverOntickets(ticketIndex)" (mouseleave)="hoverOfftickets(ticketIndex)" (click)="ticketClicked1(ticketIndex)" *ngIf="!ticket1.destinataire">
+                        <div class="row" id="listeticket" >
+                            <i class="col-md-12" ng> {{ticket1.date1}}</i>
+                        </div>
+                    </app-alert>
+                </ng-container>
+                <div *ngIf="showThirdDiv">
+                <ng-container *ngFor="let ticket of ticket;let ticketIndex=index" >
+                    <app-alert style="cursor: pointer;" [type]="ticketColor[ticketIndex]" (mouseenter)="hoverOntickets(ticketIndex)" (mouseleave)="hoverOfftickets(ticketIndex)" (click)="ticketClicked(ticketIndex)" *ngIf="ticket.destinataire && (Numbersearch != ticket.acheteur)">
+                        <div class="row" id="listeticket" >
+                            <i class="col-md-12" ng> {{ticket.date}}</i>
+                        </div>
+                    </app-alert>
+                    <app-alert style="cursor: pointer;" [type]="ticketColor[ticketIndex]" (mouseenter)="hoverOntickets(ticketIndex)" (mouseleave)="hoverOfftickets(ticketIndex)" (click)="ticketClicked(ticketIndex)" *ngIf="!ticket.destinataire">
+                        <div class="row" id="listeticket" >
+                            <i class="col-md-12" ng> {{ticket.date}}</i>
+                        </div>
+                    </app-alert>
+                </ng-container>
+                </div>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="col-md-8" *ngIf="clickedTicketIndex!==-1">
+        <app-card [options]="false" cardTitle="Détails du ticket">
+            <div [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div id="loading">
+                    
+                </div>
+                <ngb-tabset>
+                    <ngb-tab title="Informations">
+                        <ng-template ngbTabContent>
+                        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.id">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Id Ticket</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.id}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.idTrans">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>id Transaction ticket</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.idTrans}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.idTransMasrvi">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>id Transaction Masrvi</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.idTransMasrvi}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.idTransBankily">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>id Transaction Bankily</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.idTransBankily}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.created">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Date du création</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{timestampToDate(clickedticket.created)}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.destinataire">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Benéficiaire</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{destinataire}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.acheteur">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Acheteur</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.acheteur}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+
+                            
+                            
+                            
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.montant">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Montant</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{clickedticket.montant}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            
+                            <div class="row" style="width: 100%" *ngIf="StatusQr">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Type du ticket</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{StatusQr}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="validite">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Nombre de validité restant</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{validite}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.shortLink">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>lien vers le QrCode </i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><a href="{{clickedticket.shortLink}}" target="_blank">cliquer ici</a></app-alert>
+                                </div>
+                                
+                            </div>
+                            
+
+                            
+
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.updated">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Date du dernier mise à jour</i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{timestampToDate(clickedticket.updated)}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            <div class="row" style="width: 100%" *ngIf="clickedticket.created">
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>Date d'expiration </i></app-alert>
+                                </div>
+                                <div class="col-md-5">
+                                    <app-alert type="light"><i>{{timestampToDate(clickedticket.date_exp)}}</i></app-alert>
+                                </div>
+                                
+                            </div>
+                            
+
+                            
+                            
+
+                        
+                      
+                      
+                       
+
+                        
+                    </perfect-scrollbar>
+                </ng-template>
+                </ngb-tab>
+                <ngb-tab title="SMS" *ngIf="adminCanSeeSMS">
+                    <ng-template ngbTabContent>
+                        <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                           
+                                        
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Benéficiaire</th>
+                                                        <th>Id du message</th>
+                                                        <th>Le message</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <ng-container >
+                                                        <ng-container *ngFor="let sms of ticketLastSms;let smsindex=index">
+                                                            <tr>
+                                                                <th>{{sms.destinataire}}</th>
+                                                                <th>{{sms.id}}</th>
+                                                                <th>{{smsdata}} <a href="{{smslink}}" target="_blank">lien</a></th>
+                                                                
+                                                               
+                                                            </tr>
+                                                            
+                                                        </ng-container>
+                                                    </ng-container>
+                        
+                        
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                   
+                           
+                        </perfect-scrollbar>
+                    </ng-template>
+                </ngb-tab>
+                </ngb-tabset>
+            </div>
+        </app-card>
+    </div>
+</div>
+

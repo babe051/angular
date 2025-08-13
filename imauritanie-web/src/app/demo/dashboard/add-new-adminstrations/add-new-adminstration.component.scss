@@ -1,0 +1,86 @@
+/* tag-grid.component.css */
+.tag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  
+  .tag-item {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .tag-item img {
+    max-width: 100%;
+    max-height: 50px;
+    margin-bottom: 5px;
+    margin-top: 5px;
+    padding: 5px;
+  }
+  
+  .tag-item span {
+    flex-grow: 1;
+    padding: 8px;
+  }
+  
+  .tag-item.selected {
+    background-color: rgb(0, 101, 8); /* Selected tag background color */
+    color: #fff; /* Text color for selected tags */
+    transform: scale(1.05); /* Slightly scale up on hover */
+  }
+  
+
+  select[multiple] {
+    width: 200px;
+    height: 100px;
+    padding: 5px;
+  }
+  
+  button {
+    margin-top: 10px;
+    padding: 5px 10px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  button:hover {
+    background-color: #45a049;
+  }
+
+  .search-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px; /* Adjust as needed */
+  }
+  
+  .plus-icon {
+    width: 20px;
+    cursor: pointer;
+    margin-right: 10px; /* Adjust as needed */
+  }
+  
+  .search-input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+    flex-grow: 1; /* Allow input to grow and take remaining space */
+  }
+  
+  /* Optional: Add hover effect to the plus icon */
+  .plus-icon:hover {
+    opacity: 0.8;
+  }
+  

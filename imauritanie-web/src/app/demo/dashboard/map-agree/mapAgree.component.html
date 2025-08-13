@@ -1,0 +1,45 @@
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+  <app-alert type="danger" dismiss="true" class="alert">
+    <h3>Vous ne posséde pas la permission de consulter les agréés!<br>
+      Veusillez contacter votre administrateur pour cette permission</h3>
+  </app-alert>
+</div>
+<div *ngIf="adminGotTheRole" class="row">
+  <div class="col-sm-12 m-b-15">
+    <div id="main-search" class="main-search open">
+      <div class="input-group">
+        <input type="text" id="m-search" class="form-control" placeholder="Chercher les positions d'une machine par son numéro de téléphone" [style.width]="'130px'"
+          #searchInput autocomplete="off" onkeydown = "if (event.keyCode == 13)
+          document.getElementById('click-search').click()">
+        
+        <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text"
+          (click)="search(searchInput.value)">
+        </span>
+        <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text"
+          [hidden]="!isSearching" (click)="endSearch()">
+          <span aria-hidden="true">×</span>
+        </span>
+      </div>
+    </div>
+        
+  </div>
+  <div class="col-sm-12" *ngIf="nexitlocation">
+    <app-alert type="danger" dismiss="true" class="alert" id="no-search" >
+      <h6>Aucune résultat trouvée</h6>
+    </app-alert>
+  </div>
+  <div class="col-sm-12" *ngIf="isSearching && !nexitlocation && !exitlocation">
+    <div class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="{{clickedIndex!==-1 ? 'col-sm-7' : 'col-sm-12'}}" >
+    <app-map></app-map>
+  </div>
+  <div class="col-sm-5" *ngIf="clickedIndex!==-1">
+    <app-agree-details></app-agree-details>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="col-md-12">
+    <app-card [options]="false" cardTitle="Details du validateur">
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-300)+'px'">
+            
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Id validateur</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedLocation.id}}</i>
+                    </app-alert>
+                </div>
+            </div>
+
+            
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Numéro Téléphone</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{phonenumber}}</i>
+                    </app-alert>
+                </div>
+                
+            </div>
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Date à la Derniere position</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{timestampToDate(clickedLocation.time)}}</i>
+                    </app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%" >
+                <div class="col-md-12 text-right">
+                    <app-alert type="light"><button class="btn btn-secondary" (click)="fermerAgreeDetails()">Fermer</button></app-alert>
+                </div>
+
+            </div>
+        </perfect-scrollbar>
+    </app-card>
+</div>
+

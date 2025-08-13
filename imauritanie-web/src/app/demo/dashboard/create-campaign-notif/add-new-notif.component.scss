@@ -1,0 +1,74 @@
+/* styles.css */
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+  }
+  
+  .dropdown {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    border: 2px solid #007bff;
+    border-radius: 4px;
+  }
+  
+  .item-list {
+    list-style-type: none;
+    padding: 0;
+  }
+  
+  .item-list li {
+    background-color: #f2f2f2;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .delete-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .delete-button:hover {
+    background-color: #c82333;
+  }
+  /* Style for the file input */
+input[type="file"] {
+  display: none; /* Hide the file input itself */
+}
+
+label.upload-button {
+  display: inline-block;
+  background-color: #007bff;
+  color: #fff;
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+
+/* Style for the selected image container */
+#selected-image {
+  width: 300px; /* Adjust the width as needed */
+  height: auto;
+  margin-top: 20px;
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+#selected-image img {
+  max-width: 100%;
+  height: auto;
+}

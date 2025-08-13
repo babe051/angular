@@ -1,0 +1,153 @@
+<app-card [options]="false" cardTitle="Transaction Details">
+    <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'"
+        [style.min-height]="(window.innerHeight-350)+'px'">
+
+        <div [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+           
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Type de la Transaction</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{operationType[clickedDisplayTransaction.operationType -1]}}</i>
+                    </app-alert>
+                </div>
+            </div>
+
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Id de la Transaction</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.id}}</i></app-alert>
+                </div>
+               
+            </div>
+
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Id de l'Utilisateur</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.user}}</i></app-alert>
+                </div>
+             
+            </div>
+
+            <div class="row" style="width: 100%;" *ngIf="clickedDisplayTransaction.code">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Code de la Transaction </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.code}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+                    <app-alert type="light"><img src="assets/images/showInfo.png" #justifyingImage
+                            (click)="justifying('code',justificationModal,justification,justifyingImage)"></app-alert>
+                </div>
+
+            </div>
+            
+
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>ID du destinataire</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.sender}}</i></app-alert>
+                </div>
+                
+            </div>
+
+
+
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Etat de la Transaction </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{transactionStatus[clickedDisplayTransaction.transactionStatus]}}</i>
+                    </app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Raison de la Transaction </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{transactionReason[clickedDisplayTransaction.reason]}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+
+                </div>
+            </div>
+
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Le Montant </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.amount}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+
+                </div>
+            </div>
+            <div class="row" style="width: 100%;">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Les Frais </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedDisplayTransaction.fee}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+
+                </div>
+            </div>
+            <div class="row" style="width: 100%;" *ngIf="clickedDisplayTransaction.created">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Date de la création</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{timestampToDate(clickedDisplayTransaction.created)}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+
+                </div>
+            </div>
+
+
+            <div class="row" style="width: 100%;" *ngIf="clickedDisplayTransaction.updated">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Dérniere mise à jour </i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{timestampToDate(clickedDisplayTransaction.updated)}}</i></app-alert>
+                </div>
+                <div class="col-md-2">
+
+                </div>
+            </div>
+
+        </div>
+    </perfect-scrollbar>
+</app-card>
+
+<app-ui-modal #justificationModal [containerClick]="false">
+    <div class="app-modal-header">
+        <h5 class="modal-title">Justification pour voir la donnée cachée </h5>
+        <button type="button" class="close basic-close" data-dismiss="modal"  style="margin-right: 10px;" aria-label="Close"
+            (click)="justificationModal.hide()"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="app-modal-body">
+        <div class="col-md-12">
+            <input type="text" class="form-control" #justification placeholder="Justification">
+        </div>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;"
+            (click)="justificationModal.hide();justification.value=''">Fermer</button>
+        <button type="button" class="btn btn-primary"
+            (click)="justify(justificationModal,justification)">Justifier</button>
+    </div>
+</app-ui-modal>

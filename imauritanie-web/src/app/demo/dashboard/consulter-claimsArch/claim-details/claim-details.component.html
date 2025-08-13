@@ -1,0 +1,59 @@
+<app-card [options]="false" cardTitle="Details de la Reclamation">
+    <div style="height: 270px;">
+        <perfect-scrollbar [style.max-height]="(window.innerHeight-400)+'px'" [style.min-height]="(window.innerHeight-400)+'px'">
+            <div class="table-responsive" *ngIf="clickedIndex!=-1">
+                <table class="table">
+                    <thead>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Id de la réclamation</th>
+                            <th>{{clickedReclamation.idClaim}}</th>
+                        </tr>
+                        <tr>
+                            <th>Numéro de l'utilisateur</th>
+                            <th>{{clickedReclamation.numero}}</th>
+                        </tr>
+                   
+
+                        <tr>
+                            <th>Sujet de la réclamation</th>
+                            <th>{{clickedReclamation.tags}}</th>
+
+                        </tr>
+                        <tr>
+                            <th>Commentaire</th>
+                            <th>{{clickedReclamation.comment}}</th>
+
+                        </tr>
+                        <tr>
+                            <th>Etat de la réclamation</th>
+                            <th>{{clickedReclamation.status == 0 ? 'Non traitée' : 'Traitée'}}</th>
+
+                        </tr>
+                        <tr>
+                            <th>Satisfication</th>
+                            <th>{{clickedReclamation.ssatisfaction}}</th>
+
+                        </tr>
+                        <tr>
+                            <th>Date de la création</th>
+                            <th>{{timestampToDate(clickedReclamation.date)}}</th>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </perfect-scrollbar>
+
+
+        <div class="col-md-12 text-center" *ngIf="clickedReclamation.status===0">
+            <div>
+                <button type="button" class="btn btn-success" (click)="confirmeClaims()" [disabled]='!isDisabled'>
+                    Fixer la reclamation</button>
+            </div>
+        </div>
+    </div>
+
+</app-card>
+

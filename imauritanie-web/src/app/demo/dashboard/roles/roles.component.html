@@ -1,0 +1,44 @@
+<div>
+    <app-card [options]="false" cardClass="tab-card" cardTitle="Rôles">
+        <div class="text-center" *ngIf="!isLoaded">
+            <div class="spinner-border" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <ng-container class="col" *ngFor="let roleGroup of rolesGroupKeys;let roleGroupIndex=index;">
+                    <div *ngIf="rolesGroupIds[roleGroupIndex]=='admin-manager' && isMaster " class="col" title="{{roleGroup}}" id="{{roleGroup}}">
+
+                        <app-card cardTitle="{{roleGroup}}" [options]="false" #conditionResult>
+                            <div *ngFor="let roles of rolesGroupe[roleGroupIndex];let rolesIndex=index;">
+                                <div class="custom-control custom-switch mb-3">
+                                    <input type="checkbox" class="custom-control-input" id="{{roles[1]}}" (change)="roleClick(roleGroupIndex,rolesIndex)" [checked]="roleCheck(roleGroupIndex, rolesIndex)" [disabled]="isSubmitted">
+                                    <label class="custom-control-label" for="{{roles[1]}}">
+                                        {{roles[0]}}</label>
+                                </div>
+                            </div>
+                        </app-card>
+                    </div>
+
+                    <div *ngIf="rolesGroupIds[roleGroupIndex]!=='admin-manager' " class="col" title="{{roleGroup}}" id="{{roleGroup}}">
+
+                        <app-card cardTitle="{{roleGroup}}" [options]="false" #conditionResult>
+                            <div *ngFor="let roles of rolesGroupe[roleGroupIndex];let rolesIndex=index;">
+                                <div class="custom-control custom-switch mb-3">
+                                    <input type="checkbox" class="custom-control-input" id="{{roles[1]}}" (change)="roleClick(roleGroupIndex,rolesIndex)" [checked]="roleCheck(roleGroupIndex, rolesIndex)" [disabled]="isSubmitted">
+                                    <label class="custom-control-label" for="{{roles[1]}}">
+                                        {{roles[0]}}</label>
+                                </div>
+                            </div>
+                        </app-card>
+                    </div>
+                </ng-container>
+
+
+            </div>
+
+        </div>
+    </app-card>
+
+</div>

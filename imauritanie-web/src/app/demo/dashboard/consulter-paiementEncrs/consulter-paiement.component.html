@@ -1,0 +1,238 @@
+
+
+
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+    <app-alert type="danger" dismiss="true" class="alert">
+        <h3>Vous ne posséde pas la permission de consulter les paiements!<br> Veuillez contacter votre administrateur pour cette permission</h3>
+    </app-alert>
+</div>
+
+<div *ngIf="adminGotTheRole" class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div class="col-lg-12">
+            <input type="text" id="newsearch" class="form-control" #searchInput placeholder="Chercher un payment par le canal" autocomplete="off" (click)="myFunction()" (keyup)="filterFunction()" value="{{ValueCalim}}">
+    
+            <div class="dropdown" style="margin-left: -1%;">
+    
+                <!--
+            <input type="text" placeholder="Search.." id="newsearch" style="width: 1020px;" (click)="myFunction()" (keyup)="filterFunction()" value="{{PhoneUser}}">
+        -->
+    
+                <div id="myDropdown" class="dropdown-content" style="width: 400px;">
+    
+    
+                    <perfect-scrollbar style="min-height: 10px;max-height: 280px;">
+    
+                        <dl *ngFor="let ClaimType of claimsType;let claimidex=index">
+    
+    
+    
+                            <dt style="padding-left: 2%;" id="liste" (click)="getPaymentBytype(claimidex)" >{{ClaimType}}</dt>
+    
+                        </dl>
+    
+                    </perfect-scrollbar>
+    
+    
+                </div>
+            </div>
+        </div>
+        <div *ngIf="nexitpaiement">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucun résultat trouvée</h6>
+            </app-alert>
+        </div>
+
+
+
+    </div>
+    <div *ngIf="isSearching && !exitpaiement && !nexitpaiement" class="col-md-12" style="margin-top: 50px;display: flex;justify-content: center;">
+        <div class="spinner-border" role="status" >
+            <span class="sr-only">Loading...</span>
+        </div>            
+    
+    </div>
+    <div class="col-md-4" *ngIf="exitpaiement">
+        <app-card [options]="false" cardTitle="Liste des Paiement">
+
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                
+                <div class="search-bar">
+                    <input type="text" id="newsearch" class="form-control" #number placeholder="Numéro utilisateur" autocomplete="off"  value="{{ValueCalim}}">
+                      <input type="datetime-local"  [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                  
+                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                  
+                      <button class="search-button" (click)="searchDatePaiment(number.value)">Search</button>
+                <br>
+                <div class="text-center" *ngIf="initPaiement">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                    <div class="row" id="som">
+                      <p>Total des tickets 	&nbsp; </p>
+                      <p>   {{somme}}</p>
+                      </div>
+                  </div>
+                <ng-container *ngFor="let paiement of paiement;let paiementIndex=index">
+                    <app-alert style="cursor: pointer;" [type]="paiementColor[paiementIndex]" (mouseenter)="hoverOnPaiement(paiementIndex)" (mouseleave)="hoverOffPaiement(paiementIndex)" (click)="paiementClicked(paiementIndex)">
+                        <div class="row" id="listePaiement">
+                            <i class="col-md-12"> {{paiement.payeur}}</i>
+                        </div>
+                    </app-alert>
+                    <!-- </ng-container> -->
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="col-md-8" *ngIf="clickedPaiementIndex!==-1">
+        <app-card [options]="false" cardTitle="Détails du Paiement">
+            <div [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="clickedloading">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+            
+                    <ngb-tabset  *ngIf="!clickedloading" >
+                        <ngb-tab title="Informations">
+                            <ng-template ngbTabContent>
+                    <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.idcom">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Id de l'operation</i></app-alert>
+                            </div>
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>{{clickedPaiement.idcom}}</i></app-alert>
+                            </div>
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.contribuable">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Contribuable</i></app-alert>
+                            </div>
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>{{clickedPaiement.payeur}}</i></app-alert>
+                            </div>
+                          
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.idT">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Id transaction</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{clickedPaiement.idT}}</i></app-alert>
+                            </div>
+        
+                            
+                        </div>
+
+                    
+                        
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.canal">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Le canal</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{clickedPaiement.canal}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.montant">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Le montant</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{clickedPaiement.montant}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.created">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>La date de création</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{timestampToDate(clickedPaiement.created)}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        
+                        
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.ref">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>La reférence</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{clickedPaiement.ref}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+   
+                        <div class="row" style="width: 100%" *ngIf="status">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Le status du paiement</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{status}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="etat">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>L'état du paiement</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{etat}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.timeSms">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>La date de la synchronisation</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{timestampToDate(clickedPaiement.timeSms)}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedPaiement.updated">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>La date du dernier mise à jour</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{timestampToDate(clickedPaiement.updated)}}</i></app-alert>
+                            </div>
+
+                            
+                        </div>
+                        
+
+                        
+                    </perfect-scrollbar>
+                </ng-template>
+            </ngb-tab>
+
+              </ngb-tabset>
+            </div>
+        </app-card>
+    </div>
+</div>
+

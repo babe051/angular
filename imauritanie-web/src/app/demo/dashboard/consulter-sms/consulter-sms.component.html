@@ -1,0 +1,132 @@
+
+
+
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+    <app-alert type="danger" dismiss="true" class="alert">
+        <h3>Vous ne posséde pas la permission de consulter les smss!<br> Veuillez contacter votre administrateur pour cette permission</h3>
+    </app-alert>
+</div>
+
+<div *ngIf="adminGotTheRole" class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher un sms par le numéro de téléphone du destinateur" autocomplete="off"
+                onkeydown = "if (event.keyCode == 13)
+                document.getElementById('click-search').click()" >
+                <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="Search(searchInput.value)">
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="!isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span>
+            </div>
+        </div>
+        <div *ngIf="nexitsms">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+
+
+
+    </div>
+    <div *ngIf="isSearching && !exitsms && !nexitsms" class="col-md-12" style="margin-top: 50px;display: flex;justify-content: center;">
+        <div class="spinner-border" role="status" >
+            <span class="sr-only">Loading...</span>
+        </div>            
+    
+    </div>
+   <div class="col-md-4" *ngIf="exitsms">
+  <app-card [options]="false" cardTitle="Liste des SMS">
+    <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+      <div class="divsearch">
+        <div class="search-bar">
+          <div class="col">
+            <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+          </div>
+          <div class="col">
+            <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+          </div>
+          <div class="col">
+            <button class="search-button" (click)="searchDateSMS(searchInput.value)">Search</button>
+          </div>
+        </div>
+      </div>
+      <div class="text-center" *ngIf="initSms">
+        <div class="spinner-border" role="status">
+          <span class="sr-only">Loading...</span>
+        </div>
+      </div>
+      <div class="alert-border m-t-5" *ngFor="let sms1 of smsDate; let smsIndex=index">
+        <app-alert style="cursor: pointer;" [type]="smsColor[smsIndex]" (mouseenter)="hoverOnSms(smsIndex)" (mouseleave)="hoverOffSms(smsIndex)" (click)="smsClicked1(smsIndex)">
+            <div class="row" id="listeSms">
+                <hr>
+                <i class="col-md-12"> {{sms1.date}}</i>
+            </div>
+        </app-alert>
+      </div>
+      <div *ngIf="showThirdDiv">
+        <div class="alert-border m-t-5" *ngFor="let sms of sms; let smsIndex=index">
+            <app-alert style="cursor: pointer;" [type]="smsColor[smsIndex]" (mouseenter)="hoverOnSms(smsIndex)" (mouseleave)="hoverOffSms(smsIndex)" (click)="smsClicked(smsIndex)">
+                <div class="row" id="listeSms">
+                    <hr>
+                    <i class="col-md-12"> {{sms.date}}</i>
+                </div>
+            </app-alert>
+        </div>
+      </div>
+    </perfect-scrollbar>
+  </app-card>
+</div>
+
+    <div class="col-md-8" *ngIf="clickedSmsIndex!==-1">
+        <app-card [options]="false" cardTitle="Détails du SMS">
+            <div [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div id="loading">
+                    
+                </div>
+                <ng-container>
+                    <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                        <div class="row" style="width: 100%" *ngIf="clickedSms.destinataire">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Destinateur </i></app-alert>
+                            </div>
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>{{clickedSms.destinataire}}</i></app-alert>
+                            </div>
+                          
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedSms.id">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Id</i></app-alert>
+                            </div>
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>{{clickedSms.id}}</i></app-alert>
+                            </div>
+                            
+                        </div>
+                        <div class="row" style="width: 100%" *ngIf="clickedSms.msg">
+                            <div class="col-md-5">
+                                <app-alert type="light"><i>Le message</i></app-alert>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <app-alert type="light" ><i >{{smsdata}}</i>
+                                    
+                                    <a href="{{smslink}}" target="_blank">lien</a>
+                                </app-alert>
+                            </div>
+
+                            
+                        </div>
+                        
+
+                        
+                    </perfect-scrollbar>
+                </ng-container>
+            </div>
+        </app-card>
+    </div>
+</div>
+

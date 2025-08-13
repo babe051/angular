@@ -1,0 +1,79 @@
+<app-card [options]="false" cardTitle="Details de la Notification" id="NotifsContenu">
+    <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'" id="Searchnotification"
+        id="NotifsContenu">
+        <div *ngIf="clickedIndex!==-1">
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Id Notification</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedNotification.id}}</i></app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Langue</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedNotification.lang}}</i></app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Status</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{notificationStatus[clickedNotification.status]}}</i>
+                    </app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Template</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{notificationTemplate[clickedNotification.template]}}</i>
+                    </app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%"
+                *ngFor="let clickedParam of clickedNotification.notificationParam;let clickedParamIndex=index">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedParam.id}}</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{clickedParam.body}}</i></app-alert>
+                </div>
+            </div>
+            <div class="row" style="width: 100%">
+                <div class="col-md-5">
+                    <app-alert type="light"><i>Type</i></app-alert>
+                </div>
+                <div class="col-md-5">
+                    <app-alert type="light"><i>{{notificationType[clickedNotification.type -1]}}</i></app-alert>
+                </div>
+            </div>
+        </div>
+    </perfect-scrollbar>
+</app-card>
+
+
+
+<app-ui-modal #justificationModal [containerClick]="false">
+    <div class="app-modal-header">
+        <h5 class="modal-title">Justification pour voir la donnée cachée </h5>
+        <button type="button" class="close basic-close" data-dismiss="modal"  style="margin-right: 10px;" aria-label="Close"
+            (click)="justificationModal.hide()"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="app-modal-body">
+        <div class="col-md-12">
+            <input type="text" class="form-control" #justification placeholder="Justification">
+        </div>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;"
+            (click)="justificationModal.hide();justification.value=''">Fermer</button>
+        <button type="button" class="btn btn-primary"
+            (click)="justify(justificationModal,justification)">Justify</button>
+    </div>
+</app-ui-modal>

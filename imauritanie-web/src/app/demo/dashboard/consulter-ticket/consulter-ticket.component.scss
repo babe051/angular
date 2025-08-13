@@ -1,0 +1,168 @@
+i {
+    color: black;
+    font-style: normal;
+    font-weight: bold;
+}
+
+.app-alert {
+    &.alert {
+        color: black;
+    }
+}
+
+img {
+    width: 25px;
+    cursor: pointer;
+}
+
+.row {
+    margin: 0px;
+}
+
+.alert-border {
+    border: solid lightgrey 1px;
+    border-radius: 10px;
+    padding: 2px;
+}
+
+.card {
+    &.ng-star-inserted {
+        margin-bottom: 0px;
+    }
+}
+
+#arrow-down i {
+    //position: absolute;
+    left: 50%;
+    bottom: 20px;
+    //color: #f4c613;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    text-align: center;
+    margin-left: -16px;
+    //*z-index: 1;
+    /* animation */
+    position: relative;
+    animation-name: downicon;
+    animation-duration: 4s;
+    animation-iteration-count: infinite;
+    /* end animation */
+}
+
+#arrow-down i:hover,
+#arrow-down i:focus {
+    color: green;
+}
+
+@keyframes downicon {
+    0% {
+        //background-color: darkslategrey;
+        //left: 0px;
+        color: black;
+        top: 0px;
+    }
+    75% {
+        color: #f4c613;
+        // left: 0px;
+        top: 10px;
+    }
+    100% {
+        color: #f4c613;
+        // left: 0px;
+        top: 0px;
+    }
+}
+
+
+/* ===================== make div disaled ================ */
+
+div[disabled] {
+    pointer-events: none;
+    opacity: 0.6;
+    // background: rgba(200, 54, 54, 0.5);
+    //background-color: yellow;
+    filter: alpha(opacity=50);
+    zoom: 1;
+    -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=50)";
+    -moz-opacity: 0.5;
+    -khtml-opacity: 0.5;
+}
+/* Removes the clear button from date inputs */
+input[type="date"]::-webkit-clear-button {
+    display: none;
+}
+
+/* Removes the spin button */
+input[type="date"]::-webkit-inner-spin-button { 
+    display: none;
+}
+
+/* Always display the drop down caret */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    color: green;
+}
+
+/* A few custom styles for date inputs */
+input[type="date"] {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.300rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    font-family: "Helvetica", arial, sans-serif;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 2px;
+    background:#fff;
+    display: inline-block !important;
+    visibility: visible !important;
+}
+
+input[type="date"], focus {
+    color: gray;
+    box-shadow: none;
+    -webkit-box-shadow: none;
+    -moz-box-shadow: none;
+}
+  
+
+/* ===================== make div disaled ================ */
+
+.divsearch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .search-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .col {
+    margin-bottom: 10px;
+  }
+  
+  .input-field {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 180px;
+  }
+  
+  .search-button {
+    padding: 8px 16px;
+    background-color: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .search-button:hover {
+    background-color: #45a049;
+  }

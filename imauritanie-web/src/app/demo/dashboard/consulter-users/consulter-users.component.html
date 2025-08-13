@@ -1,0 +1,1109 @@
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+    <app-alert type="danger" dismiss="true" class="alert">
+        <h3>Vous ne posséde pas la permission de consulter les utilisateurs!<br> Veuillez contacter votre administrateur pour cette permission</h3>
+    </app-alert>
+</div>
+
+<div *ngIf="adminGotTheRole" class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher un utilisateur par son numéro de téléphone" autocomplete="off" onkeydown = "if (event.keyCode == 13)
+                document.getElementById('click-search').click()">
+                <!-- (keyup)="verifyingSearch($event)"  -->
+                <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="Search(searchInput.value)">
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="!isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span>
+            </div>
+        </div>
+        <div *ngIf="nexituser">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+
+
+
+    </div>
+    <div *ngIf="isSearching && !exituser && !nexituser" class="col-md-12" style="margin-top: 50px;display: flex;justify-content: center;">
+        <div class="spinner-border" role="status" >
+            <span class="sr-only">Loading...</span>
+        </div>            
+    
+    </div>
+    <div class="col-md-4" *ngIf="exituser">
+        <app-card [options]="false" cardTitle="Liste des Utilisateurs">
+
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initUsers">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <ng-container *ngFor="let user of users;let userIndex=index">
+                    <!-- <ng-container *ngIf="phoneNumberIsService(user.phoneNumber)"> -->
+                    <app-alert style="cursor: pointer;" [type]="usersColor[userIndex]" (mouseenter)="hoverOnUsers(userIndex)" (mouseleave)="hoverOffUsers(userIndex)" (click)="userClicked(userIndex)">
+                        <div class="row" id="listeUser">
+                            <i class="col-md-12"> {{user.phoneNumber}}</i>
+                        </div>
+                    </app-alert>
+                    <!-- </ng-container> -->
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="col-md-8" *ngIf="clickedUserIndex!==-1">
+        <app-card [options]="false" cardTitle="Détails de l'Utilisateur">
+            <div [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div id="loading">
+                    <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initDems || initTrans">
+                    </ngb-progressbar> -->
+                </div>
+                <ngb-tabset >
+                    <ngb-tab title="Informations">
+                        <ng-template ngbTabContent>
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Id User</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.id}}</i></app-alert>
+                                    </div>
+                                   
+                                </div>
+                                <div class="row" style="width: 100%" *ngIf="clickedUser.fullName">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Nom et Prénom</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.fullName}}</i></app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                    <app-alert type="light"><img src="assets/images/showInfo.png"
+                                            (click)="justifying('idUser',justificationModal,justification)">
+                                    </app-alert>
+                                </div> -->
+                                </div>
+
+                                <div class="row" style="width: 100%" *ngIf="clickedUser.phoneNumber">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Numéro de Téléphone</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.phoneNumber}}</i></app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                        <app-alert type="light"><img #justificationImg [src]="'assets/images/showInfo.png'" (click)="justifying('phoneNumber',justificationModal,justification,justificationImg)">
+                                        </app-alert>
+                                    </div> -->
+                                </div>
+
+
+                                <div class="row" style="width: 100%" *ngIf="clickedUser.balance">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Solde</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.balance}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <app-alert type="light"><img src="assets/images/showInfo.png" #justificationImg (click)="justifying('balance',justificationModal,justification,justificationImg)">
+                                        </app-alert>
+                                    </div>
+                                </div>
+
+                                <div class="row" style="width: 100%" *ngIf="clickedUser.email">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Email</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.email}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <app-alert type="light"><img src="assets/images/showInfo.png" #justificationImg (click)="justifying('email',justificationModal,justification,justificationImg)">
+                                        </app-alert>
+                                    </div>
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Vérifié</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light">
+                                            <i>{{clickedUser.approved == 1 || clickedUser.approved == 2 ? 'OUI' : 'NON' }}</i>
+                                        </app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                    <app-alert type="light"><img src="assets/images/showInfo.png"
+                                            (click)="justifying('idUser',justificationModal,justification)">
+                                    </app-alert>
+                                </div> -->
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Agréé</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.approved == 2 ? 'OUI' : 'NON' }}</i>
+                                        </app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                    <app-alert type="light"><img src="assets/images/showInfo.png"
+                                            (click)="justifying('idUser',justificationModal,justification)">
+                                    </app-alert>
+                                </div> -->
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Statut</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUser.status}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                    <app-alert type="light"><img src="assets/images/showInfo.png"
+                                            (click)="justifying('idUser',justificationModal,justification)">
+                                    </app-alert>
+                                </div> -->
+                                </div>
+
+                                <div class="row" style="width: 100%" *ngIf="clickedUser.wallet">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Type Portfeuille</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{walletType[clickedUser.wallet.type]}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                    <app-alert type="light"><img src="assets/images/showInfo.png"
+                                            (click)="justifying('idUser',justificationModal,justification)">
+                                    </app-alert>
+                                </div> -->
+                                </div>
+
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Portfeuille">
+                        <ng-template ngbTabContent>
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'" *ngIf="clickedUser.wallet">
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i></i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>En Cours</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Limit</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Totals</i></app-alert>
+                                    </div>
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Opération</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.operation}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.operationLimit}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.operations}}</i>
+                                        </app-alert>
+                                    </div>
+
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Période</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.period}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.periodLimit}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.periods}}</i></app-alert>
+                                    </div>
+
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Transfert</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.transfer}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.transferLimit}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.transfers}}</i></app-alert>
+                                    </div>
+
+                                </div>
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>Retrait</i></app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.withdrawal}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.withdrawalLimit}}</i>
+                                        </app-alert>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <app-alert type="light"><i>{{this.clickedUser.wallet.withdrawals}}</i>
+                                        </app-alert>
+                                    </div>
+                                </div>
+
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Demandes" *ngIf="adminCanSeeDemandes">
+                        <ng-template ngbTabContent>
+                            <div class="col-sm-12" *ngIf="initDems">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                     <div class="divsearch">
+                                            <div class="search-bar">
+                                                     <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                                     <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                                     <button (click)="searchDateDemande()">Search</button>
+                                             </div>
+                                     </div>
+                                <div class="alert-border m-t-5" *ngFor="let demande1 of userLastDemandesDate;let demindex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showDemandeDetails1(demindex);DemandeDetails.show()">
+                                        <div class="row">
+                                            <i class="col-md-6 text-left">
+                                                <img [src]=" demande1.status ? (demande1.status==1 ? 'assets/images/IconAccept.png' : 'assets/images/IconRefused.png') : 'assets/images/IconInProgress.png'"
+                                                    [title]="demande1.status ? (demande1.status==1 ? 'Acceptée' : 'Refusée') : 'En Cours'">
+                                                {{demandeType[demande1.typeDemande]}}
+                                            </i>
+                                            <i class="col-md-6 text-right"> {{timestampToDate(demande1.created)}}</i>
+                                        </div>
+                                    </app-alert>
+                                </div>
+
+                                  <div *ngIf="showThirdDiv">
+                                <ng-container *ngIf="userLastDemandes  && userLastDemandes.length > 0; else elseBlock">
+                                <div class="alert-border m-t-5" *ngFor="let demande of userLastDemandes;let demindex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showDemandeDetails(demindex);DemandeDetails.show()">
+                                        <div class="row">
+                                            <i class="col-md-6 text-left">
+                                                <img [src]=" demande.status ? (demande.status==1 ? 'assets/images/IconAccept.png' : 'assets/images/IconRefused.png') : 'assets/images/IconInProgress.png'"
+                                                    [title]="demande.status ? (demande.status==1 ? 'Acceptée' : 'Refusée') : 'En Cours'">
+                                                {{demandeType[demande.typeDemande]}}
+                                            </i>
+                                            <i class="col-md-6 text-right"> {{timestampToDate(demande.created)}}</i>
+                                        </div>
+                                    </app-alert>
+                                </div>
+                                </ng-container> 
+                                 <ng-template #elseBlock>
+                                    <div  style="text-align: center;">
+                                     <p>Aucune demande n'a été effectuée au cours de la dernière heure.</p>
+                                     </div>  
+                                    </ng-template>
+                                    </div>
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Transactions" *ngIf="adminCanSeeTransactions">
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initTrans">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initTrans">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="divsearch">
+                                    <div class="search-bar">
+                                      <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                      <button (click)="searchDateTransaction()">Search</button>
+                                    </div>
+                                  </div>
+                                  
+                                  
+                                  <div class="alert-border m-t-5" *ngFor="let transaction1 of userLastTransactionsDate; let tranIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showTransDetails1(tranIndex);TransactionDetails.show()">
+                                      <i class="col-md-6">{{operationType1[transaction1.operationType -1]}}</i>
+                                      <i class="col-md-6 text-right">{{ timestampToDate(transaction1.created) }}</i>
+                                    </app-alert>
+                                  </div>
+                                  
+                                  <div *ngIf="showThirdDiv">
+                                    <ng-container *ngIf="!userLastTransactions; else elseBlock">
+                                    <div class="alert-border m-t-5" *ngFor="let transaction of userLastTransactions; let tranIndex=index">
+                                      <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showTransDetails(tranIndex);TransactionDetails.show()">
+                                             <i class="col-md-6">{{operationType[transaction.operationType -1]}}</i>
+                                          <i class="col-md-6 text-right"> {{timestampToDate(transaction.created)}}</i>
+                                      </app-alert>
+                                    </div>
+                                            </ng-container>
+                                                      <ng-template #elseBlock>
+                                                          <div  style="text-align: center;">
+                                                                <p>Aucune transaction n'a été effectuée au cours de la dernière heure.</p>
+                                                          </div>  
+                                                       </ng-template>
+                                  </div>
+                                
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Notifications" *ngIf="adminCanSeeNotifications">
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initNotif">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initNotif">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="divsearch">
+                                    <div class="search-bar">
+                                      <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                      <button (click)="searchDateNotification()">Search</button>
+                                    </div>
+                                  </div>
+                                  <div class="alert-border m-t-5" *ngFor="let notification1 of userLastNotificationsDate;let notifIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showNotifDetails1(notifIndex);NotifDetails.show()">
+                                        <div class="row">
+                                            <i class="col-md-6"> {{notificationType[notification1.type -1]}}</i>
+                                            <i class="col-md-6 text-right">
+                                                {{timestampToDate(notification1.created)}}</i>
+                                        </div>
+                                    </app-alert>
+                                </div>
+
+                                  <div *ngIf="showThirdDiv">
+                                <ng-container *ngIf="userLastNotifications  && userLastNotifications.length > 0; else elseBlock">
+                                <div class="alert-border m-t-5" *ngFor="let notification of userLastNotifications;let notifIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showNotifDetails(notifIndex);NotifDetails.show()">
+                                        <div class="row">
+                                            <i class="col-md-6"> {{notificationType[notification.type -1]}}</i>
+                                            <i class="col-md-6 text-right">
+                                                {{timestampToDate(notification.created)}}</i>
+                                        </div>
+                                    </app-alert>
+                                </div>
+                            </ng-container>
+                            <ng-template #elseBlock>
+                                <div  style="text-align: center;">
+                                 <p>Aucune notification n'a été effectuée au cours de la dernière heure.</p>
+                                 </div>  
+                                </ng-template>
+                                </div>
+                            </perfect-scrollbar>
+
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Réclamations" *ngIf="adminCanSeeClaims">
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initClaims">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initClaims">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="alert-border m-t-5" *ngFor="let claim of userLastClaims;let claimIndex=index">
+
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showClaimDetails(claimIndex);ClaimDetails.show()">
+                                        <div class="row">
+                                            <i class="col-md-6"> {{claimsType[claim.type]}}</i>
+                                            <i class="col-md-6 text-right"> {{timestampToDate(claim.created)}}</i>
+                                        </div>
+                                    </app-alert>
+                                    <a id="arrow-down" *ngIf="!existeClaim">
+                                        <i (click)="MoreNotif()" class="fa fa-angle-down"></i>
+                                    </a>
+
+                                </div>
+
+                            </perfect-scrollbar>
+
+                        </ng-template>
+                    </ngb-tab>
+                    <!-- ismail -->
+                    <ngb-tab title="Indicateurs">
+                        <ng-template ngbTabContent>
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Id</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.idUser}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Temps d'impréssion</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.lastImpTime}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Dépassement du seuil hors-ligne</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.nbTrOffUpperLimit}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Date</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.time}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Version installée</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.version}}</i></app-alert>
+                                    </div>
+                                   
+                                </div>              
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+                    <ngb-tab title="Services">
+                        <ng-template ngbTabContent>
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <div class="row" style="width: 100%">
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Id</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.idUser}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Temps d'impréssion</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.lastImpTime}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Dépassement du seuil hors-ligne</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.nbTrOffUpperLimit}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Date</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.time}}</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>Version installée</i></app-alert>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <app-alert type="light"><i>{{clickedUindic.version}}</i></app-alert>
+                                    </div>
+                                   
+                                </div>              
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+
+                    <ngb-tab title="Paiment" >
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initTrans">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initPayment">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <!-- <div class="divsearch">
+                                    <div class="search-bar">
+                                      <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                      <button (click)="searchDateTransaction()">Search</button>
+                                    </div>
+                                  </div> -->
+                                  <br>
+                                  <div class="search-bar" *ngIf="!initPayment">
+                                      <input type="datetime-local"  [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                  
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                  
+                                      <button class="search-button" (click)="initializePayments()">Search</button>
+                                <br>
+                                    
+                                  </div>
+                                  
+                                  <div class="alert-border m-t-5" *ngFor="let paiment of userLastPaiment; let tranIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showPaymntDetails(tranIndex);PaimentDetails.show()">
+                                      <i class="col-md-6">{{paiment.payeur}}</i>
+                                      <i class="col-md-6 text-right">-{{paiment.canal}}</i>
+                                    </app-alert>
+                                  </div>
+                                  
+                                  <div >
+                               
+                                                      <ng-template *ngIf="!userLastPaiment">
+                                                          <div  style="text-align: center;">
+                                                                <p>Aucune transaction n'a été effectuée au cours de la dernière heure.</p>
+                                                          </div>  
+                                                       </ng-template>
+                                  </div>
+                                
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+
+                    <ngb-tab title="Tickets" >
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initTrans">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initTickets">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <!-- <div class="divsearch">
+                                    <div class="search-bar">
+                                      <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                      <button (click)="searchDateTransaction()">Search</button>
+                                    </div>
+                                  </div> -->
+                                  <br>
+                                  <div class="search-bar" *ngIf="!initTickets">
+                                      <input type="datetime-local"  [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                  
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                  
+                                      <button class="search-button" (click)="searchDateTicket()">Search</button>
+                                <br>
+                                    
+                                  </div>
+                                  
+                                  <div class="alert-border m-t-5" *ngFor="let ticket1 of ticketDate;let ticketIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="showTicketDetails(ticketIndex);TicketDetails.show()" >
+                                      <i class="col-md-6">{{ticket1.date1}}</i>
+                                      <i class="col-md-6 text-right"></i>
+                                    </app-alert>
+                                  </div>
+                                  
+                                  <div >
+                               
+                                                      <ng-template *ngIf="!ticketDate">
+                                                          <div  style="text-align: center;">
+                                                                <p>Aucune transaction n'a été effectuée au cours de la dernière heure.</p>
+                                                          </div>  
+                                                       </ng-template>
+                                  </div>
+                                
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+
+
+
+                    <ngb-tab title="Sms" >
+                        <ng-template ngbTabContent>
+                            <!-- <ngb-progressbar [value]="100" [striped]="true" [animated]="true" *ngIf="initTrans">
+                            </ngb-progressbar> -->
+                            <div class="col-sm-12" *ngIf="initSMS">
+                                <div class="text-center">
+                                    <div class="spinner-border" role="status">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+                            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                                <!-- <div class="divsearch">
+                                    <div class="search-bar">
+                                      <input type="datetime-local" [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                      <button (click)="searchDateTransaction()">Search</button>
+                                    </div>
+                                  </div> -->
+                                  <br>
+                                  <div class="search-bar" *ngIf="!initSMS">
+                                      <input type="datetime-local"  [(ngModel)]="start" placeholder="Start Date" (ngChange)="onStartChange($event)">
+                                  
+                                      <input type="datetime-local" [(ngModel)]="end" placeholder="End Date" (ngChange)="onEndChange($event)">
+                                  
+                                      <button class="search-button" (click)="searchDateSMS()">Search</button>
+                                <br>
+                                    
+                                  </div>
+                                  
+                                  <div class="alert-border m-t-5" *ngFor="let sms1 of smsDate; let smsIndex=index">
+                                    <app-alert style="cursor: pointer;margin-top: 10px;" [type]="'light'" (click)="smsClicked(smsIndex);SmsDetails.show()" >
+                                      <i class="col-md-6">{{sms1.date}}</i>
+                                      <i class="col-md-6 text-right"></i>
+                                    </app-alert>
+                                  </div>
+                                  
+                                  <div >
+                               
+                                                      <ng-template *ngIf="!initSMS">
+                                                          <div  style="text-align: center;">
+                                                                <p>Aucune Message n'a été effectuée au cours de la dernière heure.</p>
+                                                          </div>  
+                                                       </ng-template>
+                                  </div>
+                                
+                            </perfect-scrollbar>
+                        </ng-template>
+                    </ngb-tab>
+
+
+
+                
+
+
+                </ngb-tabset>
+            </div>
+        </app-card>
+    </div>
+</div>
+
+<app-ui-modal #justificationModal [containerClick]="false">
+    <div class="app-modal-header">
+        <h5 class="modal-title">Justification pour voir la donnée cachée </h5>
+        <button type="button" class="close basic-close" data-dismiss="modal"  style="margin-right: 10px;" aria-label="Close" (click)="justificationModal.hide()"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="app-modal-body">
+        <div class="col-md-12">
+            <input type="text" class="form-control" #justification placeholder="Justification">
+        </div>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="justificationModal.hide();justification.value=''">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="justify(justificationModal,justification)">Justify</button>
+    </div>
+</app-ui-modal>
+<!-- les transactions -->
+<app-ui-modal #TransactionDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-consulter-transactions></app-consulter-transactions>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="TransactionDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+
+<!-- les paiment -->
+<app-ui-modal #PaimentDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-card [options]="false" cardTitle="Paiment Details">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+           
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.idcom">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id de l'operation</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedPaiment.idcom}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.idT">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id transaction</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{clickedPaiment.idT}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.idT">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>shortLink</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{shortLink}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.canal">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Le canal</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{clickedPaiment.canal}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.montant">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Le montant</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{clickedPaiment.montant}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.created">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>La date de création</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{timestampToDate(clickedPaiment.created)}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                
+                
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.ref">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>La reférence</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{clickedPaiment.ref}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+         
+        
+                <div class="row" style="width: 100%" *ngIf="status">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Le status du paiement</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{status}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="etat">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>L'état du paiement</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{etat}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.timeSms">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>La date de réception du message</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{timestampToDate(clickedPaiment.timeSms)}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedPaiment.updated">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>La date de la synchronisation</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{timestampToDate(clickedPaiment.updated)}}</i></app-alert>
+                    </div>
+
+                    
+                </div>
+                
+
+                
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="PaimentDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+
+
+<!-- les tickets -->
+<app-ui-modal #TicketDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-card [options]="false" cardTitle="Ticket Details">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                
+                <div class="row" style="width: 100%" *ngIf="clickedticket.idTrans">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>id Transaction ticket</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedticket.idTrans}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.idTransMasrvi">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>id Transaction Masrvi</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedticket.idTransMasrvi}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.idTransBankily">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>id Transaction Bankily</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedticket.idTransBankily}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.created">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Date du création</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{timestampToDate(clickedticket.created)}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.destinataire">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Benéficiaire</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{destinataire}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.acheteur">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Acheteur</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedticket.acheteur}}</i></app-alert>
+                    </div>
+                    
+                </div>
+
+                
+                
+                
+                <div class="row" style="width: 100%" *ngIf="clickedticket.montant">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Montant</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedticket.montant}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                
+                <div class="row" style="width: 100%" *ngIf="StatusQr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Type du ticket</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{StatusQr}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="validite">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nombre de validité restant</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{validite}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.shortLink">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>lien vers le QrCode </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><a href="{{clickedticket.shortLink}}" target="_blank">cliquer ici</a></app-alert>
+                    </div>
+                    
+                </div>
+                
+
+                
+
+                <div class="row" style="width: 100%" *ngIf="clickedticket.updated">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Date du dernier mise à jour</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{timestampToDate(clickedticket.updated)}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedticket.created">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Date d'expiration </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{timestampToDate(clickedticket.date_exp)}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                
+
+                
+                
+
+            
+          
+          
+           
+
+            
+        </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="TicketDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+
+
+
+<!-- les sms -->
+<app-ui-modal #SmsDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-card [options]="false" cardTitle="Ticket Details">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+                <div class="row" style="width: 100%" *ngIf="clickedSms.destinataire">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Destinateur </i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedSms.destinataire}}</i></app-alert>
+                    </div>
+                  
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedSms.id">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedSms.id}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%" *ngIf="clickedSms.msg">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Le message</i></app-alert>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <app-alert type="light" ><i >{{smsdata}}</i>
+                            
+                            <a href="{{smslink}}" target="_blank">lien</a>
+                        </app-alert>
+                    </div>
+
+                    
+                </div>
+                
+
+                
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="SmsDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+
+
+<app-ui-modal #ClaimDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-claim-details></app-claim-details>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="ClaimDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+
+<app-ui-modal #NotifDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-consulter-notifications></app-consulter-notifications>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="NotifDetails.hide()">Fermer</button>
+    </div>
+</app-ui-modal>
+<!-- Les details des demandes -->
+<app-ui-modal #DemandeDetails [dialogClass]="'modal-xl'" [containerClick]="false">
+    <div class="app-modal-body">
+        <app-details-demande></app-details-demande>
+    </div>
+    <div class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" (click)="DemandeDetails.hide()">Fermer</button>
+
+    </div>
+</app-ui-modal>
+<!--
+<div class="col-sm-12">
+    <app-card cardTitle="Disabled Pagination" [options]="false">
+        <ngb-pagination [collectionSize]="50" [(page)]="disablePage" [disabled]='isDisabled'></ngb-pagination>
+        <button class="btn btn-sm btn-outline-primary" (click)="this.isDisabled = !this.isDisabled">{{this.isDisabled === false ? 'Disable' : 'Enable'}}</button>
+    </app-card>
+</div>
+-->

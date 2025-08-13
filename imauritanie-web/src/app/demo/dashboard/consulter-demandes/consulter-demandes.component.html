@@ -1,0 +1,53 @@
+<div class="row" style="margin-left: -15px;">
+   
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <div class="input-group">
+                <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher une demande par le numéro de téléphone d'un utilisateur" autocomplete="off" onkeydown = "if (event.keyCode == 13)
+                document.getElementById('click-search').click()">
+                <!-- (keyup)="verifyingSearch($event)"  -->
+                <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="Search(searchInput.value)">
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="!isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span>
+            </div>
+        </div>
+        <div *ngIf="nexitdemande">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+
+
+
+    </div>
+    <div *ngIf="isSearching && !exitdemande && !nexitdemande" class="col-md-12" style="margin-top: 50px;display: flex;justify-content: center;">
+        <div class="spinner-border" role="status" >
+            <span class="sr-only">Loading...</span>
+        </div>            
+    
+    </div>
+    <div class="col-md-4" *ngIf="exitdemande">
+        <app-card [options]="false" cardTitle="Liste des Demandes">
+            
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initDemande">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <ng-container *ngFor="let demande of demandes;let demandeIndex=index">
+                    <app-alert style="cursor: pointer;" [type]="demandesColor[demandeIndex]" (mouseenter)="hoverOn(demandeIndex)" (mouseleave)="hoverOff(demandeIndex)" (click)="demClicked(demandeIndex)">
+                        <div class="row" id="listeDemande" style="align-items: center;">
+                            <i class="col-md-12">{{demande.typeDemande}}</i>
+                        </div>
+                    </app-alert>
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <div class="col-md-8" *ngIf="clickedDemandeIndex!==-1">
+        <app-details-demande></app-details-demande>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+<ul class="navbar-nav ml-auto">
+  <li>
+    <div style="line-height: 60px;">
+      <a title="System UP" style="line-height: 60px;">
+        <i class="feather1 icon-check-circle" style="font-size: 30px;color: greenyellow;margin: 0;position: absolute;top: 25%;-ms-transform: translateY(-80%);transform: translateY(-50%);-ms-transform: translateX(-80%);transform: translateX(-80%);"></i>
+      </a>
+    </div>
+  </li>
+  <li>
+    <div class="dropdown drp-user" ngbDropdown placement="auto" >
+      <a href="javascript:" ngbDropdownToggle data-toggle="dropdown">
+        <i class="feather1 icon-user"></i>
+      </a>
+      
+      <div class="dropdown-menu dropdown-menu-right profile-notification " ngbDropdownMenu>
+        <div class="pro-head">
+          <img src="{{imgsrc}}" class="img-radius" alt="User-Profile-Image">
+          <span >{{user}}</span>
+        </div>
+        <ul class="pro-body">
+          <li *ngIf="adminGotTheRole"><a (click)="profile()" class="dropdown-item" title="Mon Profil" style="cursor: pointer;"><i class="feather icon-user"></i>Mon Profil</a></li>
+          <li><a (click)="logout()" class="dropdown-item" title="Déconnexion" style="cursor: pointer;"><i class="feather icon-log-out"></i>Déconnexion</a></li>
+        </ul>
+      </div>
+    </div>
+  </li>
+  
+</ul>

@@ -1,0 +1,376 @@
+<div class="row" style="margin-left: -15px;">
+    <div class="col-sm-12 m-b-15">
+        <div id="main-search" class="main-search open">
+            <!-- <div class="input-group">
+                <input type="text" id="m-search" class="form-control" #searchInput placeholder="Chercher une réclamation par le numéro de téléphone de l'utilisateur" autocomplete="off" onkeydown = "if (event.keyCode == 13)
+                document.getElementById('click-search').click()"> -->
+
+<div class="input-group">
+    <input 
+    type="text" 
+    id="searchInput" 
+    class="form-control" 
+    [formControl]="searchInput" 
+    placeholder="Chercher un tag par son nom" 
+    autocomplete="true"
+  >
+
+
+                <!-- (keyup)="verifyingSearch($event)"  -->
+                <!-- <input type="date" id="createdDate" #searchInputdate required="required"> -->
+                <!-- <span id="click-search" class="input-group-append search-btn btn btn-primary feather icon-search input-group-text" (click)="GetClaimsBynum(searchInput.value)" >
+                </span>
+                <span class="input-group-append search-btn btn btn-primary feather icon-cancel input-group-text" [hidden]="isSearching" (click)="endSearch()">
+                    <span aria-hidden="true">×</span>
+                </span> -->
+            </div>
+        </div>
+        <div *ngIf="nexitticket">
+            <app-alert type="danger" dismiss="true" class="alert" id="no-search">
+                <h6>Aucune résultat trouvée</h6>
+            </app-alert>
+        </div>
+        
+    </div>
+    <div class="col-md-4">
+        <app-card [options]="false" cardTitle="Liste Des Tags">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-350)+'px'" [style.min-height]="(window.innerHeight-350)+'px'">
+                <div class="text-center" *ngIf="initClaims">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <ng-container *ngFor="let tag of filtredtags;let claimsindex=index">
+                    <app-alert (mouseenter)="hoverOn(claimsindex)" (mouseleave)="hoverOff(claimsindex)" (click)="clickRec(tag)" style="cursor: pointer;" [type]="reclamationColor[claimsindex]">
+                     
+                            <i class="col-md-6"> {{tag.libell}}</i>
+                           
+                     
+                    </app-alert>
+                </ng-container>
+            </perfect-scrollbar>
+        </app-card>
+    </div>
+    <!-- <div class="col-md-8" *ngIf="typeExiste">
+
+        <app-claim-details></app-claim-details>
+    </div>
+    <div class="col-md-8" *ngIf="!typeExiste">
+        
+        <app-card [options]="false" cardTitle="Details de la Reclamation">
+            <div style="height: 316px;"></div>
+        </app-card>
+
+    </div> -->
+    <div class="col-md-8" *ngIf="clickedTags.id">
+        <app-card [options]="false" cardTitle="Détails du Tag">
+            <perfect-scrollbar [style.max-height]="(window.innerHeight-380)+'px'" [style.min-height]="(window.innerHeight-380)+'px'">
+            
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.id">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Id du tag</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.id}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.libell">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nom fr</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.libell}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.libellAr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Nom ar</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.libellAr}}</i></app-alert>
+                    </div>
+                    
+                </div>
+            
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.urlt">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>url icon</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i><a href="{{clickedTags.urlt}}">cliquer ici</a></i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.maxchar">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Maximum caractères</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.maxchar}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.comment">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Commentaire</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.comment}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.commentAr">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Commentaire Ar</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{clickedTags.commentAr}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                
+                <div class="row" style="width: 100%"  *ngIf="clickedTags.inPutType">
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>Type</i></app-alert>
+                    </div>
+                    <div class="col-md-5">
+                        <app-alert type="light"><i>{{getType(clickedTags.inPutType)}}</i></app-alert>
+                    </div>
+                    
+                </div>
+                <div class="row " style="width: 100%">
+                    <div class="custom-control custom-switch mb-3" *ngFor="let flag of flags;let index=index;">
+                    <input type="checkbox" class="custom-control-input" id="{{flags[index]}}"   [checked]="roleCheck(flag)" disabled>
+                    <label class="custom-control-label" for="{{flag}}">
+                        {{flag}}</label>
+                        &nbsp; &nbsp; &nbsp;
+                      
+                </div>
+          
+
+                  <div class="phone-container"  *ngIf="clickedTags.formFields">
+                    <div class="phone-header">
+                      <h2>Sondage</h2>
+                    </div>
+                    <div class="phone-body">
+                      <div *ngFor="let field of clickedTags.formFields" class="form-field">
+                        <label>
+                          <span>{{ field.labelFr }}</span>
+                          <span *ngIf="field.required" class="required">*</span>
+                        </label>
+                  
+                        <!-- Display Hint Text (French and Arabic) -->
+                        <small *ngIf="field.hintTextFr">{{ field.hintTextFr }}</small>
+                        <small *ngIf="field.hintTextAr">{{ field.hintTextAr }}</small>
+                  
+                        <!-- Input Type: Text -->
+                        <input
+                          *ngIf="field.inputType === 0" 
+                          type="text" 
+                          [placeholder]="field.hintTextFr" 
+                          [maxLength]="field.maxLength"
+                        />
+                  
+                        <!-- Input Type: Number -->
+                        <input
+                          *ngIf="field.inputType === 1" 
+                          type="number" 
+                          [placeholder]="field.hintTextFr" 
+                          [maxLength]="field.maxLength"
+                        />
+                  
+                        <!-- Input Type: Dropdown -->
+                        <select *ngIf="field.inputType === 2">
+                          <option *ngFor="let option of field.optionsFr">{{ option }}</option>
+                        </select>
+                        <select *ngIf="field.inputType === 2">
+                          <option *ngFor="let option of field.optionsAr">{{ option }}</option>
+                        </select>
+                  
+                        <!-- Input Type: Switch -->
+                        <label *ngIf="field.inputType === 3" class="switch">
+                          <input type="checkbox">
+                          <span class="slider"></span>
+                        </label>
+                  
+                        <!-- Input Type: Checkbox -->
+                        <label *ngIf="field.inputType === 4">
+                          <input type="checkbox"> {{ field.hintTextFr }}
+                        </label>
+                        <label *ngIf="field.inputType === 4">
+                          <input type="checkbox"> {{ field.hintTextAr }}
+                        </label>
+                  
+                        <!-- Input Type: DatePicker -->
+                        <input
+                          *ngIf="field.inputType === 5" 
+                          type="date" 
+                          [placeholder]="field.hintTextFr"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  
+
+              
+                  
+            </div>
+               
+                
+            
+            </perfect-scrollbar>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal"  style="margin-right: 10px;" id="closeAdd" (click)="ModifyTags.show();ShowModifyTags()">Modifier</button>
+
+        <br>
+           
+        </app-card>
+    </div>
+
+</div>
+
+<app-ui-modal #ModifyTags [dialogClass]="'modal-lg'" [containerClick]="false">
+    <div class="app-modal-body">
+      <div class="text-center" *ngIf="isSubmitted">
+        <div class="spinner-border" role="status">
+          <span class="sr-only">Loading...</span>
+        </div>
+      </div>
+      <perfect-scrollbar [style.max-height]="(window.innerHeight-410)+'px'" [style.min-height]="(window.innerHeight-410)+'px'">
+        <form autocomplete="off" [formGroup]="ModifyForm">
+          <!-- Existing fields -->
+          <div>
+            <label for="exampleInputEmail1">Nom fr</label>
+            <textarea class="form-control" formControlName="nomfr" required [readonly]="isSubmitted"></textarea>
+          </div>
+          <div>
+            <label style="font: bold;">Nom ar</label>
+            <textarea class="form-control" formControlName="nomar" required [readonly]="isSubmitted"></textarea>
+          </div>
+          <div>
+            <label style="font: bold;">Maximum character</label>
+            <textarea class="form-control" formControlName="maxchar" required [readonly]="isSubmitted"></textarea>
+          </div>
+          <div>
+            <label style="font: bold;">Commentaire Fr (afficher si le tags open)</label>
+            <textarea class="form-control" formControlName="commentaire" required [readonly]="isSubmitted"></textarea>
+          </div>
+          <div>
+            <label style="font: bold;">Commentaire Ar(afficher si le tags open)</label>
+            <textarea class="form-control" formControlName="commentaireAr" required [readonly]="isSubmitted"></textarea>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label for="exampleInputNumTel1">Type de tags</label>
+              <select class="form-control" formControlName="selectedOption" required [disabled]="isSubmitted">
+                <option *ngFor="let option of tagsOptionInput" [value]="option.value">{{ option.label }}</option>
+              </select>
+            </div>
+          </div>
+  
+      
+
+       
+
+          <div formArrayName="formFields">
+            <div *ngFor="let field of formFields.controls; let i = index" [formGroupName]="i" class="card mb-3">
+              <div class="card-body">
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="id">Field ID</label>
+                    <input class="form-control" formControlName="id" id="id" />
+                    <div *ngIf="isTgasSubmitted && field.get('id').invalid" class="text-danger">
+                      Field ID is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="labelAr">Label (Arabic)</label>
+                    <input class="form-control" formControlName="labelAr" id="labelAr" />
+                    <div *ngIf="isTgasSubmitted && field.get('labelAr').invalid" class="text-danger">
+                      Field Label Ar is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="labelFr">Label (French)</label>
+                    <input class="form-control" formControlName="labelFr" id="labelFr" />
+                    <div *ngIf="isTgasSubmitted && field.get('labelFr').invalid" class="text-danger">
+                      Field Label Fr is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="inputType">Input Type</label>
+                    <select class="form-control" formControlName="inputType" id="inputType">
+                      <option value="0">Text</option>
+                      <option value="1">Number</option>
+                      <option value="2">Dropdown</option>
+                      <option value="3">Switch</option>
+                      <option value="4">Checkbox</option>
+                      <option value="5">Date Picker</option>
+                    </select>
+                    <div *ngIf="isTgasSubmitted && field.get('inputType').invalid" class="text-danger">
+                      Field Input Type is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="required">Required</label>
+                    <div class="custom-control custom-checkbox">
+                      <input type="checkbox" class="custom-control-input" formControlName="required" id="required" />
+                      <label class="custom-control-label" for="required">Required</label>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="maxLength">Max Length</label>
+                    <input type="number" class="form-control" formControlName="maxLength" id="maxLength" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="hintTextAr">Hint Text (Arabic)</label>
+                    <input class="form-control" formControlName="hintTextAr" id="hintTextAr" />
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="hintTextFr">Hint Text (French)</label>
+                    <input class="form-control" formControlName="hintTextFr" id="hintTextFr" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="optionsAr">Options (Arabic)</label>
+                    <input class="form-control" formControlName="optionsAr" id="optionsAr" />
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="optionsFr">Options (French)</label>
+                    <input class="form-control" formControlName="optionsFr" id="optionsFr" />
+                  </div>
+                </div>
+                <button type="button" class="btn btn-danger" (click)="removeField(i)">Remove Field</button>
+              </div>
+            </div>
+          </div>
+
+
+          
+          <button type="button" (click)="addField()">Add Field</button>
+          <br><br>
+          <input type="file" (change)="uploadImage($event)"/>
+          <br><br>
+          <div class="custom-control custom-switch mb-3" *ngFor="let flag of flags; let index = index;">
+            <input type="checkbox" class="custom-control-input" id="{{flags[index].substr(1)}}" (change)="updateSelectedFlags(flag)" [checked]="roleCheck(flag)">
+            <label class="custom-control-label" for="{{flag.substr(1)}}">
+              {{flag}}
+            </label>
+            &nbsp; &nbsp; &nbsp;
+          </div>
+        </form>
+      </perfect-scrollbar>
+    </div>
+    <div class="app-modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" style="margin-right: 10px;" id="closeAddTgs" (click)="ModifyTags.hide()">Fermer</button>&nbsp;&nbsp;
+      <button class="btn btn-primary" (click)="ModiferTags()" type="button" [disabled]="isSubmitted">Modifier</button>
+    </div>
+  </app-ui-modal>
+  

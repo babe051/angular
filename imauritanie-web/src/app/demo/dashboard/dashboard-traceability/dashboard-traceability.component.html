@@ -1,0 +1,174 @@
+<!-- <div id="main-search" class="main-search open col-sm-12  m-b-15">
+    <div class="input-group">
+        <input type="text" id="m-search" class="form-control" placeholder="Chercher" #search>
+        <span
+            class="input-group-append search-btn btn btn-primary feather icon-search input-group-text"
+            (click)="search(search.value)">
+        </span>
+    </div>
+</div> -->
+<div *ngIf="!adminGotTheRole" class="col-sm-12">
+    <app-alert type="danger" dismiss="false" class="alert">
+        <h3>Vous ne posséde pas la permission de consulter les Traces et journaux!<br>
+            Veuillez contacter votre administrateur pour cette permission</h3>
+    </app-alert>
+</div>
+<div *ngIf="adminGotTheRole">
+    <div class="col-sm-12 m-b-15">
+
+        <div style="margin-bottom: 30px;">
+            <select class="form-control" (change)="changeCollapsed()">
+                <option><i>Tous les traces</i></option>
+                <option>Les traces d'un administrateur</option>
+            </select>
+        </div>
+    </div>
+    <div id="collapseExample" class="col-sm-12" *ngIf="!isCollapsed">
+        <app-card [hidHeader]="true" [options]="false">
+            <div class="text-center" *ngIf="initAdmins">
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+            <div class="col-sm-12" *ngIf="!initAdmins">
+                <perfect-scrollbar [style.max-height]="(130)+'px'">
+                    <ng-container *ngFor="let admin of admins;let adminIndex=index;">
+                        <app-alert style="cursor: pointer;" [type]="adminsColor[adminIndex]"
+                            (mouseenter)="hoverOn(adminIndex)" (mouseleave)="hoverOff(adminIndex)"
+                            (click)="adminClicked(adminIndex)">
+                            <div class="col-sm-12" style="margin-left: -20px;margin-right: -10px;">
+                                <i class="col-md-12 text-left">{{admin.userName}} </i>
+                            </div>
+                        </app-alert>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+
+        </app-card>
+    </div>
+    <div class="col-sm-12 m-b-15">
+        <app-card [options]="false" [hidHeader]="true">
+            <!-- <div style="margin-bottom: 30px;">
+                <select class="form-control" (change)="changeCollapsed()">
+                    <option>Tous les traces</option>
+                    <option>Les traces d'un administrateur</option>
+                </select>
+            </div> -->
+
+            <app-card [hidHeader]="true" [options]="false">
+                <div class="text-center" hidden>
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Administrateur</th>
+                                <th>Description</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngIf="initTraces && !selectingAdmin">
+                                <th colspan="4">
+                                    <div class="text-center">
+                                        <div class="spinner-border" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </div>
+                                </th>
+                            </tr>
+                            <ng-container *ngIf="!initTraces && !selectingAdmin">
+                                <ng-container *ngFor="let trace of traces;let traceIndex=index">
+                                    <tr>
+                                        <th>{{timestampToDate(trace.created)}}</th>
+                                        <th>{{trace.adminUserName}}</th>
+                                        <th>{{trace.description}}</th>
+                                        <th><a (click)="openDetail(traceIndex,$event);voirPlusNewRoles=false;">Voir
+                                                Plus</a>
+                                        </th>
+                                    </tr>
+                                    <tr *ngIf="openDetails[traceIndex]">
+                                        <th colspan="8">
+                                            <i>Details :</i>
+                                            <table class="detailsTable">
+                                                <tr>
+                                                    <th><i>Id</i></th>
+                                                    <th>{{trace.id}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Date</i></th>
+                                                    <th>{{timestampToDate(trace.created)}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Id de l'Administrateur</i></th>
+                                                    <th>{{trace.idAdmin}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Administrateur</i></th>
+                                                    <th>{{trace.adminUserName}}</th>
+                                                </tr>
+                                                <!-- <tr>
+                                                    <th><i>Addresse IP</i></th>
+                                                    <th>{{trace.ipAdresse}}</th>
+                                                </tr> -->
+                                                <tr>
+                                                    <th><i>Type</i></th>
+                                                    <th>{{trace.type}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Interface</i></th>
+                                                    <th>{{trace.interface}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Description</i></th>
+                                                    <th>{{trace.description}}</th>
+                                                </tr>
+                                                <tr *ngIf="trace.justification">
+                                                    <th><i>Justification</i></th>
+                                                    <th>{{trace.justification}}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th><i>Paramètre</i></th>
+                                                    <th>
+                                                        <ng-container *ngFor="let obj of object;let objectIndex=index">
+                                                            <ng-container
+                                                                *ngIf="objectName[objectIndex]=='Rôles affectés'">
+                                                                <i>Rôles affectés : </i>
+                                                                <a (click)="voirPlusNewRoles=!voirPlusNewRoles">Voir
+                                                                    Plus</a>
+                                                                <br>
+                                                                <table *ngIf="voirPlusNewRoles">
+                                                                    <tr
+                                                                        *ngFor="let subObject of object[objectIndex];let roleIndex=index">
+                                                                        <th>{{subObject.role}}</th>
+                                                                        <th>{{subObject.status}}</th>
+                                                                    </tr>
+                                                                </table>
+                                                            </ng-container>
+                                                            <ng-container
+                                                                *ngIf="objectName[objectIndex]!=='Rôles affectés'">
+                                                                <i>{{objectName[objectIndex]}}</i> :
+                                                                {{object[objectIndex]}}
+                                                            </ng-container>
+                                                            <br>
+                                                        </ng-container>
+                                                    </th>
+                                                </tr>
+                                            </table>
+                                        </th>
+                                    </tr>
+                                </ng-container>
+                            </ng-container>
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </app-card>
+        </app-card>
+    </div>
+</div>

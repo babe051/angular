@@ -1,0 +1,92 @@
+<app-alert type="{{type}}" dismiss="true" class="alert" id="alert" hidden>{{alertText}}</app-alert>
+<div class="row">
+    <div class="col-sm-12">
+        <app-card [options]="false" cardTitle="Information de la notification">
+            <form autocomplete="off" [formGroup]="AddForm">
+                <label >Type de notifications</label>
+
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="isQrcode" 
+                                [checked]="isQrcode" (change)="onNotificationTypeChange('qrcode')">
+                            <label class="custom-control-label" for="isQrcode">Qrcode</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="isImage" 
+                                [checked]="isImage" (change)="onNotificationTypeChange('image')">
+                            <label class="custom-control-label" for="isImage">Image</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="isText" 
+                                [checked]="isText" (change)="onNotificationTypeChange('text')">
+                            <label class="custom-control-label" for="isText">Texte</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="custom-control custom-switch mb-3" *ngIf="haveRoleTopic">
+                    <input type="checkbox" class="custom-control-input" id="NumberOrAll" [disabled]="isSubmitted"
+                        [checked]="NumberOrAll" (change)="isNumberOrAll()">
+                    <label class="custom-control-label" for="NumberOrAll">
+                     Tous les utilisateurs</label>
+                </div>
+                <div class="column">
+                    <div class="col-md-12" *ngIf="!NumberOrAll">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Numéro Téléphone</label>
+                            <input type="tel" class="form-control" formControlName="phoneNumber" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">Message ar</label>
+                            <input type="text" class="form-control" formControlName="messagear" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label style="font: bold;">Message fr</label>
+                            <input type="text" class="form-control" formControlName="messagefr" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="exampleInputNom1">Titre</label>
+                            <input type="text" class="form-control" formControlName="titre" required
+                                [readonly]="isSubmitted">
+                        </div>
+                    </div>
+                    <div class="col-md-12" *ngIf="isQrcode">
+                        <div class="form-group">
+                            <label for="exampleInputNumTel1">Administration</label>
+                            <select class="form-control" formControlName="selectedOption" required>
+                                <option *ngFor="let option of options" [value]="option.value">{{ option.label }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-12" *ngIf="isImage">
+                        <input type="file" id="file-input" (change)="onFileSelected($event)" accept="image/*">
+                        <label class="upload-button" for="file-input">Select Image</label>
+                        <div id="selected-image" *ngIf="selectedFile">
+                            <img *ngIf="selectedFile" [src]="selectedFileUrl" alt="Selected Image">
+                        </div>
+                    </div>
+              
+                </div>
+            </form>
+        </app-card>
+    </div>
+    <div class="col-sm-12" style="margin-bottom: 20px;">
+        <div style="float: right;">
+            <button class="btn btn-secondary" style="margin-right: 5px;" [disabled]="isSubmitted" (click)="resetPage()">Réinitialiser la page</button>
+            <button class="btn btn-primary" (click)="SendNotif()" type="button" [disabled]="isSubmitted">Envoyer Notification</button>
+        </div>
+    </div>
+</div>

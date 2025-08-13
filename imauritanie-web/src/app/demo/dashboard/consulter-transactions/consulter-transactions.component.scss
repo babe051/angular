@@ -1,0 +1,29 @@
+.alert{
+    position: fixed;
+    top: 0px;
+    z-index: 9999;
+}
+i{
+    color:black;
+    font-style: normal;
+    font-weight: bold;
+}
+.app-alert{
+    &.alert{
+        color:black;
+    } 
+}
+img {
+   width:25px; 
+   cursor: pointer;
+}
+.contain
+{
+    border-radius: 5px;
+    //border-color: black;
+    border: lightgrey solid 1px;
+    padding: 2px;
+}
+.row{
+    margin: 0px;
+}
